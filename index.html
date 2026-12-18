@@ -2,56 +2,46 @@
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>大富豪</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10251d;color:#f5f5f5;font-family:system-ui,sans-serif;padding:16px}
-main{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h1{margin:0;font-size:26px}.felt{background:radial-gradient(ellipse,#21845b,#075638);border:4px solid #8b623d;border-radius:18px;padding:18px;margin:14px 0;min-height:190px;text-align:center}
-.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.seat{background:#ffffff15;border:1px solid #ffffff35;border-radius:10px;padding:10px;text-align:center}
-.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px 0;min-height:70px}
-.card{width:44px;height:64px;border:0;border-radius:8px;background:#fff;color:#18212a;font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 4px #0005}
-.red{color:#d21f32}.selected{transform:translateY(-9px);outline:3px solid #facc15}
-button.action{border:0;border-radius:9px;padding:10px 15px;font-weight:700;background:#2563eb;color:#fff;cursor:pointer;margin:3px}button.alt{background:#475569}button:disabled{opacity:.4;cursor:not-allowed}
-.controls{text-align:center}.panel{background:#172f25;border:1px solid #426354;border-radius:12px;padding:12px;margin:12px 0}
-#effect{display:none}.logs{max-height:140px;overflow:auto;font-size:13px}.muted{opacity:.75;font-size:13px}
-@media(max-width:520px){body{padding:9px}.card{width:39px;height:58px}.felt{padding:12px}.seats{font-size:13px}}
+*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{font-family:system-ui,"Noto Sans JP",sans-serif;color:#fff;background:#171b24 url("ruined-casino.webp") center/cover fixed no-repeat;padding:18px 14px 28px}body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,#101a2a66,#10131dcc);z-index:-1}main{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;background:#182338d9;border:1px solid #f6ce7655;border-radius:18px;box-shadow:0 8px 24px #0007}h1{margin:0;font-size:clamp(22px,4vw,32px);letter-spacing:.04em;text-shadow:0 2px 8px #0008}.muted{color:#e4e7efb8;font-size:13px}.action{border:0;border-radius:14px;padding:11px 18px;font-weight:800;background:linear-gradient(#6da6ff,#2454d9);color:white;cursor:pointer;box-shadow:0 5px 0 #17378e,0 8px 16px #0005;transition:.15s transform}.action:active{transform:translateY(3px);box-shadow:0 2px 0 #17378e}.action.alt{background:linear-gradient(#64748b,#34445c);box-shadow:0 5px 0 #202d40,0 8px 16px #0005}button:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.5)}.room{margin:16px auto 12px;padding:16px 12px 20px;border-radius:30px;background:linear-gradient(145deg,#1c2a3ccc,#0d1525dd);border:2px solid #e6bc695c;box-shadow:0 18px 45px #0009,inset 0 1px #fff2;position:relative;overflow:hidden}.room:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#f4bd4730,transparent 60%);pointer-events:none}.seats{position:relative;z-index:1;display:flex;justify-content:center;align-items:end;gap:clamp(5px,2vw,24px);flex-wrap:wrap;min-height:116px;margin:0 auto 10px}.seat{--avatar:#ffdce7;position:relative;display:flex;align-items:center;gap:7px;min-width:112px;padding:8px 11px;border-radius:18px;background:linear-gradient(145deg,#23334feF,#101a2deF);border:1px solid color-mix(in srgb,var(--avatar),white 35%);box-shadow:0 5px 12px #0008,inset 0 1px #fff3}.seat.active{outline:3px solid var(--avatar);box-shadow:0 0 18px var(--avatar),0 7px 15px #0009}.seat .avatar{width:44px;height:44px;flex:0 0 44px;position:relative}.avatar .head{position:absolute;left:3px;top:0;width:39px;height:34px;border-radius:48% 52% 48% 46%;background:var(--avatar);box-shadow:inset -4px -4px 0 #0001,0 3px 5px #0005}.avatar .head:before{content:"";position:absolute;left:13px;top:12px;width:2px;height:7px;background:#263044;box-shadow:10px 0 #263044}.avatar .head:after{content:"";position:absolute;left:15px;top:22px;width:10px;height:5px;border-bottom:2px solid #263044;border-radius:0 0 12px 12px}.avatar .body{position:absolute;bottom:0;left:8px;width:29px;height:17px;border-radius:14px 14px 6px 6px;background:var(--avatar);box-shadow:inset -3px -2px 0 #0001}.seat b{font-size:13px}.seat .muted{font-size:11px}.seat .backs{display:flex;margin-top:3px}.back{width:12px;height:19px;margin-left:-5px;border:1px solid #e9d8b2;border-radius:3px;background:repeating-linear-gradient(45deg,#a73542 0 2px,#f5d7bd 2px 3px);box-shadow:0 1px 3px #0008}.table-wrap{position:relative;z-index:1;padding:4px 2px 16px}.felt{min-height:245px;max-width:820px;margin:auto;padding:22px 16px 24px;text-align:center;border-radius:50%;border:10px solid #9c6732;background:radial-gradient(ellipse at 48% 38%,#2da16c,#087044 70%,#064c36);box-shadow:0 10px 0 #57371e,0 18px 25px #0009,inset 0 0 0 4px #e5bb60,inset 0 0 35px #002e20;transform:perspective(800px) rotateX(5deg)}.felt:before{content:"♛";display:block;font-size:22px;color:#e8c46b;opacity:.7;margin-bottom:3px}.felt p{margin:5px}.field-card{display:inline-flex;vertical-align:middle;width:46px;height:65px;cursor:default;border-radius:8px;background:linear-gradient(135deg,#fff,#e8e6df);color:#172033;font-size:20px;font-weight:900;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 8px #0018;transform:rotate(-3deg)}.field-card:nth-child(even){transform:rotate(4deg)}.field-card small{font-size:12px}.you-label{display:flex;align-items:center;justify-content:center;gap:8px}.you-avatar{width:30px;height:30px;border-radius:50%;background:#fff;position:relative;box-shadow:0 2px 7px #0008,inset -4px -3px #ddd}.you-avatar:before{content:"";position:absolute;left:10px;top:9px;width:2px;height:6px;background:#263044;box-shadow:8px 0 #263044}.you-avatar:after{content:"";position:absolute;left:11px;top:18px;width:9px;height:4px;border-bottom:2px solid #263044;border-radius:0 0 10px 10px}.hand-area{position:relative;z-index:2;text-align:center;margin-top:-2px;padding:13px 12px 10px;border-radius:24px;background:linear-gradient(180deg,#17243beF,#0d1728f2);border:1px solid #f0c76c77;box-shadow:0 10px 22px #0008}.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(2px,.7vw,8px);margin:12px 0 16px;min-height:86px}.card{width:clamp(40px,5vw,58px);height:clamp(62px,7vw,82px);border:0;border-radius:9px;background:linear-gradient(135deg,#fff,#f1eee7);color:#18212a;font-weight:900;font-size:clamp(17px,2vw,23px);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 5px 8px #0007,inset 0 0 0 1px #c8c5bd;transition:transform .14s;position:relative}.card small{font-size:12px}.card.red{color:#d21f32}.card.selected{transform:translateY(-12px) rotate(-2deg);outline:3px solid #ffd84b;box-shadow:0 0 18px #ffe36b}.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.controls .action{min-width:110px;font-size:16px}.panel{position:relative;z-index:1;background:#142238ed;border:1px solid #e7c16a66;border-radius:16px;padding:13px 16px;margin:12px 0;box-shadow:0 8px 18px #0006}#effect{display:none}.logs{max-height:130px;overflow:auto;font-size:13px;line-height:1.7}.rankline{display:inline-block;margin:4px 10px 0 0}.status-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}.pill{padding:5px 12px;border-radius:99px;background:#111d31cc;border:1px solid #fff3;font-size:12px}.footer-note{max-width:900px;margin:12px auto;color:#fff9;text-shadow:0 2px 3px #000;font-size:12px;text-align:center}
+@media(max-width:650px){body{padding:8px 6px}.room{padding:10px 6px 14px;border-radius:20px}.seats{gap:6px;min-height:90px}.seat{min-width:100px;padding:6px 8px}.seat .avatar{transform:scale(.85);margin-left:-3px;margin-right:-4px}.felt{min-height:205px;border-width:7px;padding:15px 8px;border-radius:48%}.hand-area{padding:10px 5px}.card{width:39px;height:59px}.hand{gap:3px}.panel{padding:10px}}
 </style>
 <main>
-<div class="top"><div><h1>大富豪</h1><div class="muted">あなた vs CPU 3人</div></div><button class="action alt" id="restart">新しいゲーム</button></div>
-<div class="seats" id="seats"></div><div class="panel" id="standings"><b>現在の順位</b><div id="rankings">まだ順位はありません</div></div>
-<section class="felt"><div id="turn">あなたの番</div><p class="muted">場のカード</p><div id="field">まだカードはありません</div><p id="rules" class="muted">場は空です</p><div id="status">手札を選んでカードを出そう</div></section>
-<div><b>あなたの手札</b> <span id="count" class="muted"></span></div><div class="hand" id="hand"></div>
-<div class="controls"><button class="action" id="play">カードを出す</button><button class="action alt" id="pass">パス</button><button class="action alt" id="clear">選択解除</button></div>
+<div class="top"><div><h1>♛ RUINS GRAND DAIFUGO</h1><div class="muted">廃墟カジノで勝ち抜け！</div></div><button class="action alt" id="restart">新しいゲーム</button></div>
+<section class="room"><div class="seats" id="seats"></div><div class="table-wrap"><section class="felt"><div id="turn">あなたの番</div><p class="muted">場のカード</p><div id="field">まだカードはありません</div><p id="rules" class="muted">場は空です</p><div id="status">手札を選んでカードを出そう</div><div class="status-row"><span class="pill" id="mode">♦3スタート</span><span class="pill" id="direction">時計回り</span></div></section></div>
+<div class="hand-area"><div class="you-label"><span class="you-avatar"></span><b>あなたの手札</b> <span id="count" class="muted"></span></div><div class="hand" id="hand"></div><div class="controls"><button class="action" id="play">カードを出す</button><button class="action alt" id="pass">パス</button><button class="action alt" id="clear">選択解除</button></div></div></section>
+<div class="panel" id="standings"><b>🏆 現在の順位</b><div id="rankings">まだ順位はありません</div></div>
 <div class="panel" id="effect"><b id="effectTitle"></b><div id="choices"></div></div>
-<div class="panel"><b>ゲームログ</b><div class="logs" id="logs"></div></div>
-<p class="muted">ルール：ジョーカー2枚（数字・マークを代用、効果も発動）・革命（革命返しまで継続）・8切り・階段・Jバック（次のカードまで）・スペ3返し・マーク縛り・5飛び・6リバース・7渡し・10捨て・クィーンボンバー・9拾い。都落ちはありません。</p>
+<div class="panel"><b>📜 ゲームログ</b><div class="logs" id="logs"></div></div>
+<p class="footer-note">ルール：ジョーカー2枚・革命・8切り・階段・Jバック・スペ3返し・マーク縛り・5飛び・6リバース・7渡し・10捨て・クィーンボンバー・9拾い。</p>
 </main>
 <script>
 (()=>{
-const $=id=>document.getElementById(id), suits=['♠','♥','♦','♣'],names=['あなた','CPU 1','CPU 2','CPU 3'];
-let ps=[],turn=0,table=null,owner=-1,passed=[],chosen=new Set(),discard=[],lock=null,rev=false,jback=false,dir=1,thinking=false,waiting=false,over=false,token=0,places=[],lastPlayCards=[],lastPlayer=-1;
+const $=id=>document.getElementById(id), suits=['♠','♥','♦','♣'],names=['あなた','CPU 1','CPU 2','CPU 3','CPU 4','CPU 5'];
+let ps=[],turn=0,table=null,owner=-1,passed=[],chosen=new Set(),discard=[],lock=null,rev=false,jback=false,dir=1,thinking=false,waiting=false,over=false,token=0,places=[],lastPlayCards=[],lastPlayer=-1,opening=true;
 const rn=n=>({11:'J',12:'Q',13:'K',14:'A',15:'2'}[n]||n),ct=c=>c.j?'🃏':suits[c.s]+rn(c.n),sort=h=>h.sort((a,b)=>a.n-b.n||a.s-b.s);
 const log=t=>{$('logs').insertAdjacentHTML('afterbegin','<div>'+t+'</div>')};
-const next=i=>{for(let k=1;k<=4;k++){let j=(i+dir*k+16)%4;if(ps[j].h.length&&!passed[j])return j}return i};
+const next=i=>{for(let k=1;k<=6;k++){let j=((i+dir*k)%6+6)%6;if(ps[j].h.length&&!passed[j])return j}return i};
 const alive=()=>ps.filter(p=>p.h.length).length;
-const strength=n=>rev?16-n:n;
+const strength=n=>(rev!==jback)?16-n:n;
 function render(){
- $('seats').innerHTML=ps.slice(1).map((p,k)=>`<div class="seat"><b>${names[k+1]}</b><div>${p.h.length}枚</div><div class="muted">${p.done?'上がり':passed[k+1]?'パス':turn===k+1?'手番':''}</div></div>`).join('');
+ $('seats').innerHTML=ps.slice(1).map((p,k)=>{const colors=['#ffd34e','#8bc5ff','#b8e87c','#c99aff','#ff9db6'];const color=colors[k];return `<div class="seat ${turn===k+1&&!over?'active':''}" style="--avatar:${color}"><div class="avatar"><i class="head"></i><i class="body"></i></div><div><b>${names[k+1]}</b><div class="muted">${p.h.length}枚 · ${p.done?'上がり':passed[k+1]?'パス':turn===k+1?'手番':''}</div><div class="backs">${Array.from({length:Math.min(4,p.h.length)},()=>'<i class="back"></i>').join('')}</div></div></div>`}).join('');
  $('rankings').innerHTML=places.length?places.map((x,j)=>`<div>${j+1}位：${names[x]}</div>`).join('')+(over?'':'<div class="muted">残りの順位は対戦中</div>'):'まだ順位はありません';
  $('turn').textContent=over?'ゲーム終了':waiting?'特殊効果を選択中':thinking?names[turn]+' 思考中…':turn===0?'あなたの番':names[turn]+'の番';
- $('field').innerHTML=table?table.cards.map(c=>`<span class="card" style="display:inline-flex;vertical-align:middle;width:38px;height:52px;cursor:default;color:${c.s===1||c.s===2?'#d21f32':'#18212a'}">${c.j?'🃏':rn(c.n)}<small>${c.j?'JOKER':suits[c.s]}</small></span>`).join(' '):'まだカードはありません';
+ $('field').innerHTML=table?table.cards.map(c=>`<span class="field-card" style="color:${c.s===1||c.s===2?'#d21f32':'#18212a'}">${c.j?'🃏':rn(c.n)}<small>${c.j?'JOKER':suits[c.s]}</small></span>`).join(' '):'まだカードはありません';
  $('rules').textContent=(table?table.count+'枚出し':'場は空です')+(rev?' / 革命中':'')+(jback?' / Jバック中':'')+(lock!==null?' / '+suits[lock]+'縛り':'')+' / '+(dir===1?'時計回り':'逆回り');
  $('status').textContent=over?'ゲーム終了':waiting?'効果を選んでください':thinking?'CPUがカードを選んでいます…':turn===0?'カードを選んで出すか、パスしてください':'CPUの手番です';
- $('count').textContent=ps[0].h.length+'枚';
+ $('count').textContent=ps[0].h.length+'枚';$('mode').textContent=rev?'♛ 革命中':jback?'Jバック中':'♦3スタート';$('direction').textContent=dir===1?'時計回り':'逆回り';
  $('hand').innerHTML='';ps[0].h.forEach(c=>{let b=document.createElement('button');b.className='card '+(c.s===1||c.s===2?'red ':'')+(chosen.has(c.id)?'selected':'');b.innerHTML=c.j?'🃏<small>JOKER</small>':rn(c.n)+'<small>'+suits[c.s]+'</small>';b.onclick=()=>{if(turn!==0||waiting||over)return;chosen.has(c.id)?chosen.delete(c.id):chosen.add(c.id);render()};$('hand').append(b)});
  $('play').disabled=turn!==0||waiting||over||!chosen.size;$('pass').disabled=turn!==0||waiting||over||!table;
 }
 function start(){
- token++;ps=Array.from({length:4},()=>({h:[],done:false}));let d=[];for(let s=0;s<4;s++)for(let n=3;n<=15;n++)d.push({s,n,id:s+'-'+n});for(let k=0;k<2;k++)d.push({s:-1,n:0,j:true,id:'joker-'+k});
- for(let i=d.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}d.forEach((c,i)=>ps[i%4].h.push(c));ps.forEach(p=>sort(p.h));
- turn=0;table=null;owner=-1;passed=[false,false,false,false];chosen.clear();discard=[];lock=null;rev=false;jback=false;dir=1;thinking=false;waiting=false;over=false;places=[];lastPlayCards=[];lastPlayer=-1;$('logs').innerHTML='';$('effect').style.display='none';log('ゲーム開始！あなたが先手です。');render();
+ token++;ps=Array.from({length:6},()=>({h:[],done:false}));let d=[];for(let s=0;s<4;s++)for(let n=3;n<=15;n++)d.push({s,n,id:s+'-'+n});for(let k=0;k<2;k++)d.push({s:-1,n:0,j:true,id:'joker-'+k});
+ for(let i=d.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}d.forEach((c,i)=>ps[i%6].h.push(c));ps.forEach(p=>sort(p.h));
+ turn=ps.findIndex(p=>p.h.some(c=>!c.j&&c.s===2&&c.n===3));table=null;owner=-1;passed=[false,false,false,false,false,false];chosen.clear();discard=[];lock=null;rev=false;jback=false;dir=1;thinking=false;waiting=false;over=false;places=[];lastPlayCards=[];lastPlayer=-1;opening=true;$('logs').innerHTML='';$('effect').style.display='none';log('ゲーム開始！♦3を持つ'+names[turn]+'からスタート');render();if(turn!==0)schedule();
 }
 function schedule(){if(over||waiting)return;if(turn===0){thinking=false;render();return}thinking=true;render();let t=token,w=turn;setTimeout(()=>{if(t!==token||over||waiting||turn!==w)return;thinking=false;cpu(w)},650)}
 function advance(i){turn=next(i);schedule()}
-function clearTable(i){table=null;owner=-1;passed=[false,false,false,false];lock=null;jback=false;log('場が流れました');turn=ps[i].h.length?i:next(i);schedule()}
+function clearTable(i){table=null;owner=-1;passed=[false,false,false,false,false,false];lock=null;jback=false;log('場が流れました');turn=ps[i].h.length?i:next(i);schedule()}
 function finish(i){if(ps[i].h.length===0&&!ps[i].done){
  const forbidden=i===lastPlayer&&lastPlayCards.some(c=>c.j||c.n===8||(!rev&&c.n===15)||(rev&&c.n===3));
  if(forbidden){ps[i].h.push(...lastPlayCards);discard=discard.filter(c=>!lastPlayCards.includes(c));sort(ps[i].h);log(names[i]+'は禁止上がり！順位はつかず、最後のカードを手札に戻した');lastPlayCards=[];render();return false}
@@ -59,15 +49,15 @@ function finish(i){if(ps[i].h.length===0&&!ps[i].done){
 function ask(title,opts,fn){waiting=true;render();$('effect').style.display='block';$('effectTitle').textContent=title;$('choices').innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.className='action alt';b.textContent=o.label;b.onclick=()=>{if(!waiting)return;$('effect').style.display='none';waiting=false;fn(o.value)};$('choices').append(b)})}
 function valid(cs){
  if(!cs.length)return false;let ns=cs.map(c=>c.n),uniq=[...new Set(ns)],type=uniq.length===1?'set':cs.length>=3&&new Set(cs.map(c=>c.s)).size===1&&cs.slice().sort((a,b)=>a.n-b.n).every((c,i,a)=>!i||c.n===a[i-1].n+1)?'run':null;
- if(!type||lock!==null&&cs.some(c=>c.s!==lock))return false;if(!table)return true;
+ if(!type)return false;if(lock!==null&&table&&table.count===1&&cs.length===1&&cs.some(c=>c.s!==lock))return false;if(!table)return !opening||cs.some(c=>!c.j&&c.s===2&&c.n===3);
  if(cs.length===1&&table.count===1&&cs[0].n===3&&cs[0].s===0&&table.n===15)return true;
  if(cs.length!==table.count||type!==table.type)return false;return strength(type==='set'?ns[0]:Math.max(...ns))>strength(table.n)
 }
 function moves(h){let out=[];for(let n=3;n<=15;n++){let g=h.filter(c=>c.n===n);for(let k=1;k<=g.length;k++){let a=g.slice(0,k);if(valid(a))out.push(a)}}for(let s=0;s<4;s++){let g=h.filter(c=>c.s===s).sort((a,b)=>a.n-b.n);for(let i=0;i<g.length;i++)for(let j=i+2;j<g.length;j++){let a=g.slice(i,j+1);if(a.every((c,k)=>!k||c.n===a[k-1].n+1)&&valid(a))out.push(a)}}return out.sort((a,b)=>a.length-b.length||a[0].n-b[0].n)}
 function remove(i,cs){let ids=new Set(cs.map(c=>c.id));ps[i].h=ps[i].h.filter(c=>!ids.has(c.id));discard.push(...cs);sort(ps[i].h)}
 function play(i,cs){
- if(!valid(cs)||over||waiting)return;let prev=table?.cards||null;lastPlayCards=cs.slice();lastPlayer=i;remove(i,cs);jback=false;table={cards:cs.slice(),count:cs.length,n:cs.length===1?cs[0].n:Math.max(...cs.map(c=>c.n)),type:new Set(cs.map(c=>c.n)).size===1?'set':'run'};owner=i;
- if(prev&&lock===null){let same=cs.find(c=>prev.some(p=>p.s===c.s));if(same){lock=same.s;log('マーク縛り発動：'+suits[lock])}}
+ if(!valid(cs)||over||waiting)return;let prev=table?.cards||null;opening=false;lastPlayCards=cs.slice();lastPlayer=i;remove(i,cs);jback=false;table={cards:cs.slice(),count:cs.length,n:cs.length===1?cs[0].n:Math.max(...cs.map(c=>c.n)),type:new Set(cs.map(c=>c.n)).size===1?'set':'run'};owner=i;
+ if(prev&&lock===null&&prev.length===1&&cs.length===1&&!cs[0].j&&!prev[0].j&&cs[0].s===prev[0].s){lock=cs[0].s;log('マーク縛り発動：'+suits[lock])}
  log(names[i]+'：'+cs.map(ct).join(' '));render();effects(i,cs)
 }
 function effects(i,cs){
@@ -84,7 +74,7 @@ function effects(i,cs){
  if(cs.some(c=>c.n===10)){let c=ps[i].h.slice().sort((a,b)=>a.n-b.n)[0];if(c){remove(i,[c]);log(names[i]+'が10捨て')}}
  if(cs.some(c=>c.n===7)&&ps[i].h.length&&ps[next(i)].h.length){let t=next(i),c=ps[i].h[ps[i].h.length-1];remove(i,[c]);ps[t].h.push(c);sort(ps[t].h);log('7渡し：'+names[t]+'へ')}
  if(finish(i))return;advance(i)};
- const afterQ=()=>{if(!q){after9();return}let apply=n=>{for(let j=0;j<4;j++){let lost=n==='joker'?ps[j].h.filter(c=>c.j):ps[j].h.filter(c=>!c.j&&c.n===n);if(lost.length){remove(j,lost);log(names[j]+'の'+(n==='joker'?'ジョーカー':rn(n))+'を破棄')}}for(let j=0;j<4;j++)if(finish(j))return;after9()};
+ const afterQ=()=>{if(!q){after9();return}let apply=n=>{for(let j=0;j<6;j++){let lost=n==='joker'?ps[j].h.filter(c=>c.j):ps[j].h.filter(c=>!c.j&&c.n===n);if(lost.length){remove(j,lost);log(names[j]+'の'+(n==='joker'?'ジョーカー':rn(n))+'を破棄')}}for(let j=0;j<6;j++)if(finish(j))return;after9()};
  if(i===0)ask('クィーンボンバー：数字を指定',Array.from({length:13},(_,k)=>({label:rn(k+3),value:k+3})).concat([{label:'ジョーカー',value:'joker'}]),apply);else{let f={};ps.forEach(p=>p.h.forEach(c=>f[c.n]=(f[c.n]||0)+1));apply(ps.some((p,j)=>j!==i&&p.h.some(c=>c.j))?'joker':Number(Object.keys(f).sort((a,b)=>f[b]-f[a])[0]||3))}};
  afterQ()
 }

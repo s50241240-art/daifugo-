@@ -1,13 +1,20 @@
-# 大富豪（GitHub Pages公開用）
+廃墟カジノ版 大富豪
 
-## 公開手順
-1. GitHubにログインして、新しいRepository（リポジトリ）を作成します。
-   - Repository name: `daifugo` など
-   - Public を選択
-2. `Add file` → `Upload files` を選び、このフォルダ内の `index.html` をアップロードして Commit changes。
-3. Repository の `Settings` → `Pages` を開きます。
-4. Build and deployment の Source を `Deploy from a branch` にし、
-   Branch を `main`、Folder を `/ (root)` にして Save。
-5. 数分待つと `https://あなたのGitHubユーザー名.github.io/daifugo/` の形式で公開URLが表示されます。
+内容
+- index.html : ゲーム本体
+- ruined-casino.webp : 廃墟カジノ背景画像
 
-公開後は、そのURLをスマホやPCで開くだけで遊べます。HTMLファイルを端末にダウンロードする必要はありません。
+遊び方
+1. index.html と ruined-casino.webp を同じフォルダに置く。
+2. index.html をブラウザで開く。
+3. 6人（あなた＋CPU5人）で対戦できます。
+
+見た目
+- 廃墟になったカジノを背景にしたポップなゲーム画面
+- 円卓風の緑フェルト、金色の縁、立体感のあるカード
+- キャラクターは白・黄色・水色・黄緑・紫・ピンク
+
+注意
+- これはローカルCPU対戦版です。オンライン同期機能はまだ接続していません。
+- 立体感はCSSによる疑似3D表現です。フル3Dエンジンを使った3Dモデルではありません。
+- GitHub Pagesで公開する場合は index.html と ruined-casino.webp の両方をリポジトリ直下にアップロードしてください。
