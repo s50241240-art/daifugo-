@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大富豪</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10251d;color:#f5f5f5;font-family:system-ui,sans-serif;padding:16px}
+main{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:26px}.felt{background:radial-gradient(ellipse,#21845b,#075638);border:4px solid #8b623d;border-radius:18px;padding:18px;margin:14px 0;min-height:190px;text-align:center}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.seat{background:#ffffff15;border:1px solid #ffffff35;border-radius:10px;padding:10px;text-align:center}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px 0;min-height:70px}
+.card{width:44px;height:64px;border:0;border-radius:8px;background:#fff;color:#18212a;font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 4px #0005}
+.red{color:#d21f32}.selected{transform:translateY(-9px);outline:3px solid #facc15}
+button.action{border:0;border-radius:9px;padding:10px 15px;font-weight:700;background:#2563eb;color:#fff;cursor:pointer;margin:3px}button.alt{background:#475569}button:disabled{opacity:.4;cursor:not-allowed}
+.controls{text-align:center}.panel{background:#172f25;border:1px solid #426354;border-radius:12px;padding:12px;margin:12px 0}
+#effect{display:none}.logs{max-height:140px;overflow:auto;font-size:13px}.muted{opacity:.75;font-size:13px}
+@media(max-width:520px){body{padding:9px}.card{width:39px;height:58px}.felt{padding:12px}.seats{font-size:13px}}
+</style>
+<main>
+<div class="top"><div><h1>大富豪</h1><div class="muted">あなた vs CPU 3人</div></div><button class="action alt" id="restart">新しいゲーム</button></div>
+<div class="seats" id="seats"></div><div class="panel" id="standings"><b>現在の順位</b><div id="rankings">まだ順位はありません</div></div>
+<section class="felt"><div id="turn">あなたの番</div><p class="muted">場のカード</p><div id="field">まだカードはありません</div><p id="rules" class="muted">場は空です</p><div id="status">手札を選んでカードを出そう</div></section>
+<div><b>あなたの手札</b> <span id="count" class="muted"></span></div><div class="hand" id="hand"></div>
+<div class="controls"><button class="action" id="play">カードを出す</button><button class="action alt" id="pass">パス</button><button class="action alt" id="clear">選択解除</button></div>
+<div class="panel" id="effect"><b id="effectTitle"></b><div id="choices"></div></div>
+<div class="panel"><b>ゲームログ</b><div class="logs" id="logs"></div></div>
+<p class="muted">ルール：ジョーカー2枚（数字・マークを代用、効果も発動）・革命（革命返しまで継続）・8切り・階段・Jバック（次のカードまで）・スペ3返し・マーク縛り・5飛び・6リバース・7渡し・10捨て・クィーンボンバー・9拾い。都落ちはありません。</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), suits=['♠','♥','♦','♣'],names=['あなた','CPU 1','CPU 2','CPU 3'];
+let ps=[],turn=0,table=null,owner=-1,passed=[],chosen=new Set(),discard=[],lock=null,rev=false,jback=false,dir=1,thinking=false,waiting=false,over=false,token=0,places=[],lastPlayCards=[],lastPlayer=-1;
+const rn=n=>({11:'J',12:'Q',13:'K',14:'A',15:'2'}[n]||n),ct=c=>c.j?'🃏':suits[c.s]+rn(c.n),sort=h=>h.sort((a,b)=>a.n-b.n||a.s-b.s);
+const log=t=>{$('logs').insertAdjacentHTML('afterbegin','<div>'+t+'</div>')};
+const next=i=>{for(let k=1;k<=4;k++){let j=(i+dir*k+16)%4;if(ps[j].h.length&&!passed[j])return j}return i};
+const alive=()=>ps.filter(p=>p.h.length).length;
+const strength=n=>rev?16-n:n;
+function render(){
+ $('seats').innerHTML=ps.slice(1).map((p,k)=>`<div class="seat"><b>${names[k+1]}</b><div>${p.h.length}枚</div><div class="muted">${p.done?'上がり':passed[k+1]?'パス':turn===k+1?'手番':''}</div></div>`).join('');
+ $('rankings').innerHTML=places.length?places.map((x,j)=>`<div>${j+1}位：${names[x]}</div>`).join('')+(over?'':'<div class="muted">残りの順位は対戦中</div>'):'まだ順位はありません';
+ $('turn').textContent=over?'ゲーム終了':waiting?'特殊効果を選択中':thinking?names[turn]+' 思考中…':turn===0?'あなたの番':names[turn]+'の番';
+ $('field').innerHTML=table?table.cards.map(c=>`<span class="card" style="display:inline-flex;vertical-align:middle;width:38px;height:52px;cursor:default;color:${c.s===1||c.s===2?'#d21f32':'#18212a'}">${c.j?'🃏':rn(c.n)}<small>${c.j?'JOKER':suits[c.s]}</small></span>`).join(' '):'まだカードはありません';
+ $('rules').textContent=(table?table.count+'枚出し':'場は空です')+(rev?' / 革命中':'')+(jback?' / Jバック中':'')+(lock!==null?' / '+suits[lock]+'縛り':'')+' / '+(dir===1?'時計回り':'逆回り');
+ $('status').textContent=over?'ゲーム終了':waiting?'効果を選んでください':thinking?'CPUがカードを選んでいます…':turn===0?'カードを選んで出すか、パスしてください':'CPUの手番です';
+ $('count').textContent=ps[0].h.length+'枚';
+ $('hand').innerHTML='';ps[0].h.forEach(c=>{let b=document.createElement('button');b.className='card '+(c.s===1||c.s===2?'red ':'')+(chosen.has(c.id)?'selected':'');b.innerHTML=c.j?'🃏<small>JOKER</small>':rn(c.n)+'<small>'+suits[c.s]+'</small>';b.onclick=()=>{if(turn!==0||waiting||over)return;chosen.has(c.id)?chosen.delete(c.id):chosen.add(c.id);render()};$('hand').append(b)});
+ $('play').disabled=turn!==0||waiting||over||!chosen.size;$('pass').disabled=turn!==0||waiting||over||!table;
+}
+function start(){
+ token++;ps=Array.from({length:4},()=>({h:[],done:false}));let d=[];for(let s=0;s<4;s++)for(let n=3;n<=15;n++)d.push({s,n,id:s+'-'+n});for(let k=0;k<2;k++)d.push({s:-1,n:0,j:true,id:'joker-'+k});
+ for(let i=d.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}d.forEach((c,i)=>ps[i%4].h.push(c));ps.forEach(p=>sort(p.h));
+ turn=0;table=null;owner=-1;passed=[false,false,false,false];chosen.clear();discard=[];lock=null;rev=false;jback=false;dir=1;thinking=false;waiting=false;over=false;places=[];lastPlayCards=[];lastPlayer=-1;$('logs').innerHTML='';$('effect').style.display='none';log('ゲーム開始！あなたが先手です。');render();
+}
+function schedule(){if(over||waiting)return;if(turn===0){thinking=false;render();return}thinking=true;render();let t=token,w=turn;setTimeout(()=>{if(t!==token||over||waiting||turn!==w)return;thinking=false;cpu(w)},650)}
+function advance(i){turn=next(i);schedule()}
+function clearTable(i){table=null;owner=-1;passed=[false,false,false,false];lock=null;jback=false;log('場が流れました');turn=ps[i].h.length?i:next(i);schedule()}
+function finish(i){if(ps[i].h.length===0&&!ps[i].done){
+ const forbidden=i===lastPlayer&&lastPlayCards.some(c=>c.j||c.n===8||(!rev&&c.n===15)||(rev&&c.n===3));
+ if(forbidden){ps[i].h.push(...lastPlayCards);discard=discard.filter(c=>!lastPlayCards.includes(c));sort(ps[i].h);log(names[i]+'は禁止上がり！順位はつかず、最後のカードを手札に戻した');lastPlayCards=[];render();return false}
+ ps[i].done=true;places.push(i);log(names[i]+'が上がり！')}if(alive()<=1){let last=ps.findIndex(p=>p.h.length);if(last>=0){places.push(last);ps[last].done=true}over=true;log('順位：'+places.map((x,j)=>(j+1)+'位 '+names[x]).join('、'));render();return true}return false}
+function ask(title,opts,fn){waiting=true;render();$('effect').style.display='block';$('effectTitle').textContent=title;$('choices').innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.className='action alt';b.textContent=o.label;b.onclick=()=>{if(!waiting)return;$('effect').style.display='none';waiting=false;fn(o.value)};$('choices').append(b)})}
+function valid(cs){
+ if(!cs.length)return false;let ns=cs.map(c=>c.n),uniq=[...new Set(ns)],type=uniq.length===1?'set':cs.length>=3&&new Set(cs.map(c=>c.s)).size===1&&cs.slice().sort((a,b)=>a.n-b.n).every((c,i,a)=>!i||c.n===a[i-1].n+1)?'run':null;
+ if(!type||lock!==null&&cs.some(c=>c.s!==lock))return false;if(!table)return true;
+ if(cs.length===1&&table.count===1&&cs[0].n===3&&cs[0].s===0&&table.n===15)return true;
+ if(cs.length!==table.count||type!==table.type)return false;return strength(type==='set'?ns[0]:Math.max(...ns))>strength(table.n)
+}
+function moves(h){let out=[];for(let n=3;n<=15;n++){let g=h.filter(c=>c.n===n);for(let k=1;k<=g.length;k++){let a=g.slice(0,k);if(valid(a))out.push(a)}}for(let s=0;s<4;s++){let g=h.filter(c=>c.s===s).sort((a,b)=>a.n-b.n);for(let i=0;i<g.length;i++)for(let j=i+2;j<g.length;j++){let a=g.slice(i,j+1);if(a.every((c,k)=>!k||c.n===a[k-1].n+1)&&valid(a))out.push(a)}}return out.sort((a,b)=>a.length-b.length||a[0].n-b[0].n)}
+function remove(i,cs){let ids=new Set(cs.map(c=>c.id));ps[i].h=ps[i].h.filter(c=>!ids.has(c.id));discard.push(...cs);sort(ps[i].h)}
+function play(i,cs){
+ if(!valid(cs)||over||waiting)return;let prev=table?.cards||null;lastPlayCards=cs.slice();lastPlayer=i;remove(i,cs);jback=false;table={cards:cs.slice(),count:cs.length,n:cs.length===1?cs[0].n:Math.max(...cs.map(c=>c.n)),type:new Set(cs.map(c=>c.n)).size===1?'set':'run'};owner=i;
+ if(prev&&lock===null){let same=cs.find(c=>prev.some(p=>p.s===c.s));if(same){lock=same.s;log('マーク縛り発動：'+suits[lock])}}
+ log(names[i]+'：'+cs.map(ct).join(' '));render();effects(i,cs)
+}
+function effects(i,cs){
+ let q=cs.some(c=>c.n===12),n9=cs.filter(c=>c.n===9).length;
+ const after9=()=>{if(!n9||!discard.length){finishEffects();return}let amount=Math.min(n9,discard.length);
+ if(i!==0){let pick=discard.slice().sort((a,b)=>a.n-b.n).slice(-amount);pick.forEach(c=>{discard.splice(discard.indexOf(c),1);ps[i].h.push(c)});sort(ps[i].h);log(names[i]+'が9拾いで'+pick.length+'枚回収');finishEffects();return}
+ let got=[];function step(){if(got.length>=amount||!discard.length){got.forEach(c=>{discard.splice(discard.indexOf(c),1);ps[0].h.push(c)});sort(ps[0].h);log('9拾いで'+got.length+'枚回収');finishEffects();return}ask('9拾い：カードを選択（残り'+(amount-got.length)+'枚）',discard.map(c=>({label:ct(c),value:c})),c=>{got.push(c);step()})}step()};
+ const finishEffects=()=>{
+ if(cs.some(c=>c.n===8)){log('8切り！');clearTable(i);return}
+ if(cs.some(c=>c.n===11)){jback=true;log('Jバック！この次のカードまで強さが逆転')}
+ if(cs.length>=4&&new Set(cs.map(c=>c.n)).size===1){rev=!rev;log('革命！')}
+ let six=cs.filter(c=>c.n===6).length;if(six%2)dir*=-1;if(six)log('6リバース：'+six+'枚分、順番を'+(six%2?'反転':'元に戻')+'した');
+ if(cs.some(c=>c.n===5)){let t=next(i);if(t!==i)passed[t]=true;log(names[t]+'を5飛び')}
+ if(cs.some(c=>c.n===10)){let c=ps[i].h.slice().sort((a,b)=>a.n-b.n)[0];if(c){remove(i,[c]);log(names[i]+'が10捨て')}}
+ if(cs.some(c=>c.n===7)&&ps[i].h.length&&ps[next(i)].h.length){let t=next(i),c=ps[i].h[ps[i].h.length-1];remove(i,[c]);ps[t].h.push(c);sort(ps[t].h);log('7渡し：'+names[t]+'へ')}
+ if(finish(i))return;advance(i)};
+ const afterQ=()=>{if(!q){after9();return}let apply=n=>{for(let j=0;j<4;j++){let lost=n==='joker'?ps[j].h.filter(c=>c.j):ps[j].h.filter(c=>!c.j&&c.n===n);if(lost.length){remove(j,lost);log(names[j]+'の'+(n==='joker'?'ジョーカー':rn(n))+'を破棄')}}for(let j=0;j<4;j++)if(finish(j))return;after9()};
+ if(i===0)ask('クィーンボンバー：数字を指定',Array.from({length:13},(_,k)=>({label:rn(k+3),value:k+3})).concat([{label:'ジョーカー',value:'joker'}]),apply);else{let f={};ps.forEach(p=>p.h.forEach(c=>f[c.n]=(f[c.n]||0)+1));apply(ps.some((p,j)=>j!==i&&p.h.some(c=>c.j))?'joker':Number(Object.keys(f).sort((a,b)=>f[b]-f[a])[0]||3))}};
+ afterQ()
+}
+function pass(i){if(!table)return;passed[i]=true;log(names[i]+'はパス');if(ps.filter((p,j)=>p.h.length&&!passed[j]).length<=1){clearTable(owner>=0?owner:i);return}advance(i)}
+function cpu(i){if(turn!==i||over||waiting)return;let m=moves(ps[i].h);if(!m.length&&table){pass(i);return}if(!m.length){play(i,ps[i].h.slice(0,1));return}play(i,m[0])}
+$('play').onclick=()=>{let cs=ps[0].h.filter(c=>chosen.has(c.id));let jok=cs.filter(c=>c.j);if(jok.length){let normal=cs.filter(c=>!c.j);let rank;if(normal.length>1&&new Set(normal.map(c=>c.n)).size===1)rank=normal[0].n;else if(normal.length>1){let nums=normal.map(c=>c.n).sort((a,b)=>a-b),missing=[];for(let v=nums[0];v<=nums[nums.length-1];v++)if(!nums.includes(v))missing.push(v);rank=missing.length===1?missing[0]:Number(prompt('ジョーカーが代用する数字（3〜15）','10'));}else rank=normal.length?normal[0].n:Number(prompt('ジョーカーが代用する数字（3〜15）を入力。J=11、Q=12、K=13、A=14、2=15','10'));if(!Number.isInteger(rank)||rank<3||rank>15){log('ジョーカーの数字指定を取り消した');return}let suit=normal.length?normal[0].s:Number(prompt('ジョーカーが代用するマーク（0=♠、1=♥、2=♦、3=♣）','0'));if(!Number.isInteger(suit)||suit<0||suit>3){log('ジョーカーのマーク指定を取り消した');return}jok.forEach(c=>{c.n=rank;c.s=suit});}if(!valid(cs)){log('そのカードは出せません');return}chosen.clear();play(0,cs)};
+$('pass').onclick=()=>{if(turn===0)pass(0)};$('clear').onclick=()=>{chosen.clear();render()};$('restart').onclick=start;start();
+})();
+</script>
+</html>
