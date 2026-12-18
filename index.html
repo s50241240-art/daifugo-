@@ -50,6 +50,34 @@
  .felt{min-height:205px;padding:22px 8px;border-width:7px}
 }
 
+
+/* 本物の3Dキャラ画像を円卓の席に配置 */
+.seat{flex-direction:column;justify-content:flex-end;gap:0;min-width:120px;max-width:180px;padding:3px 6px;background:transparent;border:0;box-shadow:none;text-align:center}
+.seat.active{outline:0;filter:drop-shadow(0 0 13px #ffe27a)}
+.character{display:block;width:clamp(92px,11vw,148px);height:clamp(92px,11vw,148px);object-fit:contain;filter:drop-shadow(0 9px 8px #0009);transform-origin:50% 90%}
+.seat-info{min-width:88px;padding:5px 10px;border-radius:12px;background:#101a2de8;border:1px solid #ffffff40;box-shadow:0 4px 9px #0008}
+.seat-user .character{width:clamp(116px,14vw,176px);height:clamp(116px,14vw,176px)}
+.seat.reaching .character{animation:characterReach .68s cubic-bezier(.2,.8,.2,1)}
+@keyframes characterReach{0%{transform:translateY(0) rotate(0)}30%{transform:translate(13px,-9px) rotate(-9deg)}65%{transform:translate(20px,-4px) rotate(5deg)}100%{transform:translateY(0) rotate(0)}}
+.seat-user .seat-info{border-color:#fff9}
+.seat .backs{justify-content:center}
+@media(max-width:700px){
+ .arena{height:455px}
+ .seat{min-width:88px;max-width:118px;padding:0 2px}
+ .character{width:clamp(66px,15vw,105px);height:clamp(66px,15vw,105px)}
+ .seat-user .character{width:clamp(84px,18vw,122px);height:clamp(84px,18vw,122px)}
+ .seat-info{padding:4px 6px;min-width:76px}
+}
+
+
+/* 写真風3Dシーンに合わせた赤いベルベットの円卓と革張りチェア */
+.felt{background:radial-gradient(ellipse at 48% 35%,#a83f45,#76232e 68%,#4d1722);border-color:#9c6732;box-shadow:0 18px 0 #57371e,0 26px 32px #000b,inset 0 0 0 4px #e5bb60,inset 0 0 36px #26080d}
+.seat{isolation:isolate}
+.seat:before{content:"";position:absolute;z-index:-1;left:14%;right:14%;bottom:24px;height:66%;border-radius:48% 48% 18% 18%;background:linear-gradient(110deg,#261713,#70432d 48%,#21120f);border:3px solid #8d6849;box-shadow:0 9px 12px #0009,inset 0 3px 8px #ffffff24}
+.character{position:relative;z-index:1}
+.seat-info{position:relative;z-index:2}
+@media(max-width:700px){.seat:before{bottom:21px}}
+
 </style>
 <main>
 <div class="top"><div><h1>♛ RUINS GRAND DAIFUGO</h1><div class="muted">廃墟カジノで勝ち抜け！</div></div><button class="action alt" id="restart">新しいゲーム</button></div>
@@ -70,7 +98,7 @@ const next=i=>{for(let k=1;k<=6;k++){let j=((i+dir*k)%6+6)%6;if(ps[j].h.length&&
 const alive=()=>ps.filter(p=>p.h.length).length;
 const strength=n=>(rev!==jback)?16-n:n;
 function render(){
- $('seats').innerHTML=ps.slice(1).map((p,k)=>{const colors=['#ffd34e','#8bc5ff','#b8e87c','#c99aff','#ff9db6'];const color=colors[k];return `<div class="seat seat-${k+1} ${turn===k+1&&!over?'active':''}" style="--avatar:${color}"><div class="avatar"><i class="head"></i><i class="body"></i><i class="arm"></i></div><div><b>${names[k+1]}</b><div class="muted">${p.h.length}枚 · ${p.done?'上がり':passed[k+1]?'パス':turn===k+1?'手番':''}</div><div class="backs">${Array.from({length:Math.min(4,p.h.length)},()=>'<i class="back"></i>').join('')}</div></div></div>`}).join('')+`<div class="seat seat-user ${turn===0&&!over?'active':''}"><div class="avatar"><i class="head"></i><i class="body"></i><i class="arm"></i></div><div><b>あなた</b><div class="muted">${ps[0].h.length}枚 · ${ps[0].done?'上がり':turn===0?'手番':''}</div></div></div>`;
+ $('seats').innerHTML=ps.slice(1).map((p,k)=>{const colors=['yellow','blue','green','purple','pink'];const color=colors[k];return `<div class="seat seat-${k+1} ${turn===k+1&&!over?'active':''}"><img class="character" src="character-${color}.png" alt="${names[k+1]}"><div class="seat-info"><b>${names[k+1]}</b><div class="muted">${p.h.length}枚 · ${p.done?'上がり':passed[k+1]?'パス':turn===k+1?'手番':''}</div><div class="backs">${Array.from({length:Math.min(4,p.h.length)},()=>'<i class="back"></i>').join('')}</div></div></div>`}).join('')+`<div class="seat seat-user ${turn===0&&!over?'active':''}"><img class="character" src="character-white.png" alt="あなた"><div class="seat-info"><b>あなた</b><div class="muted">${ps[0].h.length}枚 · ${ps[0].done?'上がり':turn===0?'手番':''}</div></div></div>`;
  $('rankings').innerHTML=places.length?places.map((x,j)=>`<div>${j+1}位：${names[x]}</div>`).join('')+(over?'':'<div class="muted">残りの順位は対戦中</div>'):'まだ順位はありません';
  $('turn').textContent=over?'ゲーム終了':waiting?'特殊効果を選択中':thinking?names[turn]+' 思考中…':turn===0?'あなたの番':names[turn]+'の番';
  $('field').innerHTML=table?table.cards.map(c=>`<span class="field-card" style="color:${c.s===1||c.s===2?'#d21f32':'#18212a'}">${c.j?'🃏':rn(c.n)}<small>${c.j?'JOKER':suits[c.s]}</small></span>`).join(' '):'まだカードはありません';
@@ -104,7 +132,7 @@ function remove(i,cs){let ids=new Set(cs.map(c=>c.id));ps[i].h=ps[i].h.filter(c=
 
 function animatePlay(i,cs){
  const seat=i===0?document.querySelector('.seat-user'):document.querySelectorAll('.seat:not(.seat-user)')[i-1];
- const avatar=i===0?document.querySelector('.seat-user .avatar'):document.querySelectorAll('.seat:not(.seat-user) .avatar')[i-1];
+ const avatar=i===0?document.querySelector('.seat-user .character'):document.querySelectorAll('.seat:not(.seat-user) .character')[i-1];
  const target=$('field'); if(!seat||!avatar||!target)return;
  seat.classList.remove('reaching');void seat.offsetWidth;seat.classList.add('reaching');
  const from=avatar.getBoundingClientRect(),to=target.getBoundingClientRect();
