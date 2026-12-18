@@ -14,11 +14,47 @@
 .fly-card small{font-size:10px}
 .seat b{font-size:13px}.seat .muted{font-size:11px}.seat .backs{display:flex;margin-top:3px}.back{width:12px;height:19px;margin-left:-5px;border:1px solid #e9d8b2;border-radius:3px;background:repeating-linear-gradient(45deg,#a73542 0 2px,#f5d7bd 2px 3px);box-shadow:0 1px 3px #0008}.table-wrap{position:relative;z-index:1;padding:4px 2px 16px}.felt{min-height:245px;max-width:820px;margin:auto;padding:22px 16px 24px;text-align:center;border-radius:50%;border:10px solid #9c6732;background:radial-gradient(ellipse at 48% 38%,#2da16c,#087044 70%,#064c36);box-shadow:0 10px 0 #57371e,0 18px 25px #0009,inset 0 0 0 4px #e5bb60,inset 0 0 35px #002e20;transform:perspective(800px) rotateX(5deg)}.felt:before{content:"♛";display:block;font-size:22px;color:#e8c46b;opacity:.7;margin-bottom:3px}.felt p{margin:5px}.field-card{display:inline-flex;vertical-align:middle;width:46px;height:65px;cursor:default;border-radius:8px;background:linear-gradient(135deg,#fff,#e8e6df);color:#172033;font-size:20px;font-weight:900;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 8px #0018;transform:rotate(-3deg)}.field-card:nth-child(even){transform:rotate(4deg)}.field-card small{font-size:12px}.you-label{display:flex;align-items:center;justify-content:center;gap:8px}.you-avatar{width:30px;height:30px;border-radius:50%;background:#fff;position:relative;box-shadow:0 2px 7px #0008,inset -4px -3px #ddd}.you-avatar:before{content:"";position:absolute;left:10px;top:9px;width:2px;height:6px;background:#263044;box-shadow:8px 0 #263044}.you-avatar:after{content:"";position:absolute;left:11px;top:18px;width:9px;height:4px;border-bottom:2px solid #263044;border-radius:0 0 10px 10px}.hand-area{position:relative;z-index:2;text-align:center;margin-top:-2px;padding:13px 12px 10px;border-radius:24px;background:linear-gradient(180deg,#17243beF,#0d1728f2);border:1px solid #f0c76c77;box-shadow:0 10px 22px #0008}.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(2px,.7vw,8px);margin:12px 0 16px;min-height:86px}.card{width:clamp(40px,5vw,58px);height:clamp(62px,7vw,82px);border:0;border-radius:9px;background:linear-gradient(135deg,#fff,#f1eee7);color:#18212a;font-weight:900;font-size:clamp(17px,2vw,23px);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 5px 8px #0007,inset 0 0 0 1px #c8c5bd;transition:transform .14s;position:relative}.card small{font-size:12px}.card.red{color:#d21f32}.card.selected{transform:translateY(-12px) rotate(-2deg);outline:3px solid #ffd84b;box-shadow:0 0 18px #ffe36b}.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.controls .action{min-width:110px;font-size:16px}.panel{position:relative;z-index:1;background:#142238ed;border:1px solid #e7c16a66;border-radius:16px;padding:13px 16px;margin:12px 0;box-shadow:0 8px 18px #0006}#effect{display:none}.logs{max-height:130px;overflow:auto;font-size:13px;line-height:1.7}.rankline{display:inline-block;margin:4px 10px 0 0}.status-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}.pill{padding:5px 12px;border-radius:99px;background:#111d31cc;border:1px solid #fff3;font-size:12px}.footer-note{max-width:900px;margin:12px auto;color:#fff9;text-shadow:0 2px 3px #000;font-size:12px;text-align:center}
 @media(max-width:650px){body{padding:8px 6px}.room{padding:10px 6px 14px;border-radius:20px}.seats{gap:6px;min-height:90px}.seat{min-width:100px;padding:6px 8px}.seat .avatar{transform:scale(.85);margin-left:-3px;margin-right:-4px}.felt{min-height:205px;border-width:7px;padding:15px 8px;border-radius:48%}.hand-area{padding:10px 5px}.card{width:39px;height:59px}.hand{gap:3px}.panel{padding:10px}}
+
+/* 円卓を6人で囲むレイアウト */
+.room{overflow:visible;padding:12px 12px 18px}
+.arena{height:510px;position:relative;max-width:1040px;margin:0 auto}
+.seats{position:absolute;inset:0;display:block;min-height:0;margin:0;z-index:3}
+.seat{position:absolute;display:flex;align-items:center;gap:7px;min-width:124px;max-width:170px;padding:8px 10px}
+.seat-1{left:5%;top:5%}
+.seat-2{right:5%;top:5%}
+.seat-3{right:0;top:42%}
+.seat-4{right:8%;bottom:2%}
+.seat-5{left:8%;bottom:2%}
+.seat-user{left:50%;bottom:-1%;transform:translateX(-50%);z-index:4;--avatar:#fff;min-width:132px}
+.seat-user .avatar .head{background:#fff}
+.seat-user .avatar .body{background:#fff}
+.table-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(68%,720px);padding:0;z-index:1}
+.felt{min-height:260px;width:100%;max-width:none;border-radius:50%;padding:30px 22px 34px;transform:perspective(900px) rotateX(12deg) scaleY(.88);box-shadow:0 18px 0 #57371e,0 26px 32px #000b,inset 0 0 0 4px #e5bb60,inset 0 0 35px #002e20}
+.seat-user .avatar{width:44px;height:44px;flex:0 0 44px;position:relative}
+.seat-user .avatar .head{position:absolute;left:3px;top:0;width:39px;height:34px;border-radius:48% 52% 48% 46%;box-shadow:inset -4px -4px 0 #0001,0 3px 5px #0005}
+.seat-user .avatar .body{position:absolute;bottom:0;left:8px;width:29px;height:17px;border-radius:14px 14px 6px 6px;box-shadow:inset -3px -2px 0 #0001}
+.seat-user .avatar .head:before{content:"";position:absolute;left:13px;top:12px;width:2px;height:7px;background:#263044;box-shadow:10px 0 #263044}
+.seat-user .avatar .head:after{content:"";position:absolute;left:15px;top:22px;width:10px;height:5px;border-bottom:2px solid #263044;border-radius:0 0 12px 12px}
+.seat-user .avatar .arm{background:#fff}
+.seat-user.reaching .avatar .arm{animation:reachArm .62s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:700px){
+ .arena{height:455px}
+ .seat{min-width:105px;max-width:130px;padding:6px 7px;gap:4px}
+ .seat-1{left:0;top:3%}.seat-2{right:0;top:3%}
+ .seat-3{right:-2%;top:43%}
+ .seat-4{right:1%;bottom:1%}.seat-5{left:1%;bottom:1%}
+ .seat-user{left:50%;bottom:-2%;min-width:112px}
+ .seat .avatar{transform:scale(.82);margin-left:-4px;margin-right:-4px}
+ .seat b{font-size:11px}.seat .muted{font-size:10px}
+ .table-wrap{width:66%}
+ .felt{min-height:205px;padding:22px 8px;border-width:7px}
+}
+
 </style>
 <main>
 <div class="top"><div><h1>♛ RUINS GRAND DAIFUGO</h1><div class="muted">廃墟カジノで勝ち抜け！</div></div><button class="action alt" id="restart">新しいゲーム</button></div>
-<section class="room"><div class="seats" id="seats"></div><div class="table-wrap"><section class="felt"><div id="turn">あなたの番</div><p class="muted">場のカード</p><div id="field">まだカードはありません</div><p id="rules" class="muted">場は空です</p><div id="status">手札を選んでカードを出そう</div><div class="status-row"><span class="pill" id="mode">♦3スタート</span><span class="pill" id="direction">時計回り</span></div></section></div>
-<div class="hand-area"><div class="you-label"><span class="you-avatar"><i class="arm"></i></span><b>あなたの手札</b> <span id="count" class="muted"></span></div><div class="hand" id="hand"></div><div class="controls"><button class="action" id="play">カードを出す</button><button class="action alt" id="pass">パス</button><button class="action alt" id="clear">選択解除</button></div></div></section>
+<section class="room"><div class="arena"><div class="seats" id="seats"></div><div class="table-wrap"><section class="felt"><div id="turn">あなたの番</div><p class="muted">場のカード</p><div id="field">まだカードはありません</div><p id="rules" class="muted">場は空です</p><div id="status">手札を選んでカードを出そう</div><div class="status-row"><span class="pill" id="mode">♦3スタート</span><span class="pill" id="direction">時計回り</span></div></section></div></div></section>
+<div class="hand-area"><div class="you-label"><b>あなたの手札</b> <span id="count" class="muted"></span></div><div class="hand" id="hand"></div><div class="controls"><button class="action" id="play">カードを出す</button><button class="action alt" id="pass">パス</button><button class="action alt" id="clear">選択解除</button></div></div></section>
 <div class="panel" id="standings"><b>🏆 現在の順位</b><div id="rankings">まだ順位はありません</div></div>
 <div class="panel" id="effect"><b id="effectTitle"></b><div id="choices"></div></div>
 <div class="panel"><b>📜 ゲームログ</b><div class="logs" id="logs"></div></div>
@@ -34,7 +70,7 @@ const next=i=>{for(let k=1;k<=6;k++){let j=((i+dir*k)%6+6)%6;if(ps[j].h.length&&
 const alive=()=>ps.filter(p=>p.h.length).length;
 const strength=n=>(rev!==jback)?16-n:n;
 function render(){
- $('seats').innerHTML=ps.slice(1).map((p,k)=>{const colors=['#ffd34e','#8bc5ff','#b8e87c','#c99aff','#ff9db6'];const color=colors[k];return `<div class="seat ${turn===k+1&&!over?'active':''}" style="--avatar:${color}"><div class="avatar"><i class="head"></i><i class="body"></i><i class="arm"></i></div><div><b>${names[k+1]}</b><div class="muted">${p.h.length}枚 · ${p.done?'上がり':passed[k+1]?'パス':turn===k+1?'手番':''}</div><div class="backs">${Array.from({length:Math.min(4,p.h.length)},()=>'<i class="back"></i>').join('')}</div></div></div>`}).join('');
+ $('seats').innerHTML=ps.slice(1).map((p,k)=>{const colors=['#ffd34e','#8bc5ff','#b8e87c','#c99aff','#ff9db6'];const color=colors[k];return `<div class="seat seat-${k+1} ${turn===k+1&&!over?'active':''}" style="--avatar:${color}"><div class="avatar"><i class="head"></i><i class="body"></i><i class="arm"></i></div><div><b>${names[k+1]}</b><div class="muted">${p.h.length}枚 · ${p.done?'上がり':passed[k+1]?'パス':turn===k+1?'手番':''}</div><div class="backs">${Array.from({length:Math.min(4,p.h.length)},()=>'<i class="back"></i>').join('')}</div></div></div>`}).join('')+`<div class="seat seat-user ${turn===0&&!over?'active':''}"><div class="avatar"><i class="head"></i><i class="body"></i><i class="arm"></i></div><div><b>あなた</b><div class="muted">${ps[0].h.length}枚 · ${ps[0].done?'上がり':turn===0?'手番':''}</div></div></div>`;
  $('rankings').innerHTML=places.length?places.map((x,j)=>`<div>${j+1}位：${names[x]}</div>`).join('')+(over?'':'<div class="muted">残りの順位は対戦中</div>'):'まだ順位はありません';
  $('turn').textContent=over?'ゲーム終了':waiting?'特殊効果を選択中':thinking?names[turn]+' 思考中…':turn===0?'あなたの番':names[turn]+'の番';
  $('field').innerHTML=table?table.cards.map(c=>`<span class="field-card" style="color:${c.s===1||c.s===2?'#d21f32':'#18212a'}">${c.j?'🃏':rn(c.n)}<small>${c.j?'JOKER':suits[c.s]}</small></span>`).join(' '):'まだカードはありません';
@@ -67,8 +103,8 @@ function moves(h){let out=[];for(let n=3;n<=15;n++){let g=h.filter(c=>c.n===n);f
 function remove(i,cs){let ids=new Set(cs.map(c=>c.id));ps[i].h=ps[i].h.filter(c=>!ids.has(c.id));discard.push(...cs);sort(ps[i].h)}
 
 function animatePlay(i,cs){
- const seat=i===0?document.querySelector('.you-label'):document.querySelectorAll('.seat')[i-1];
- const avatar=i===0?document.querySelector('.you-avatar'):document.querySelectorAll('.seat .avatar')[i-1];
+ const seat=i===0?document.querySelector('.seat-user'):document.querySelectorAll('.seat:not(.seat-user)')[i-1];
+ const avatar=i===0?document.querySelector('.seat-user .avatar'):document.querySelectorAll('.seat:not(.seat-user) .avatar')[i-1];
  const target=$('field'); if(!seat||!avatar||!target)return;
  seat.classList.remove('reaching');void seat.offsetWidth;seat.classList.add('reaching');
  const from=avatar.getBoundingClientRect(),to=target.getBoundingClientRect();
