@@ -1,0 +1,8 @@
+{
+  "name": "ruins-grand-daifugo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check js/game.js && node --check js/cards.js && node --check js/rules.js && node --check js/cpu.js && node --check js/turns.js && node --check js/effects.js && node --check js/online/config.js && node --check js/online/supabase-client.js && node --check js/online/room-service.js && node --check js/online/realtime.js && node --check js/online/index.js && node --check js/online/lobby.js"
+  }
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>オンライン対戦 | RUINS GRAND DAIFUGO</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .online-wrap{max-width:760px;margin:30px auto;padding:22px;background:#10251feF;border:1px solid #b99a53;border-radius:18px;color:#fff;box-shadow:0 12px 40px #0008}
+    .online-wrap h2{margin-top:0}.online-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+    .online-card{padding:18px;border:1px solid #8f7846;border-radius:14px;background:#ffffff0b}
+    .online-card input,.online-card select{box-sizing:border-box;width:100%;padding:12px;margin:7px 0 12px;border-radius:8px;border:1px solid #b99a53;background:#f7f2e5;color:#18231d;font:inherit}
+    .online-card button,.online-back{display:inline-block;padding:11px 16px;border:0;border-radius:9px;background:#d6b45d;color:#201b10;font-weight:700;cursor:pointer;text-decoration:none}
+    #message{padding:12px;margin:16px 0;border-radius:9px;background:#ffffff12;min-height:24px;white-space:pre-wrap}
+    #lobby{display:none;margin-top:18px;padding:18px;border:1px solid #b99a53;border-radius:12px;background:#071711}
+    #players{padding-left:22px;line-height:1.9}.small-note{opacity:.78;font-size:.9rem}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1>♛ RUINS GRAND DAIFUGO</h1><div class="muted">オンライン対戦ロビー</div></div><a class="online-back" href="index.html">CPU対戦へ戻る</a></div>
+  <section class="online-wrap">
+    <h2>オンライン対戦</h2>
+    <p class="small-note">部屋を作るか、友達から受け取った6文字のコードで参加しよう。</p>
+    <div class="online-grid">
+      <form class="online-card" id="create-form">
+        <h3>部屋を作る</h3>
+        <label>プレイヤー名<input id="create-name" maxlength="16" required placeholder="名前"></label>
+        <label>最大人数<select id="max-players"><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option><option value="6" selected>6人</option></select></label>
+        <button type="submit">部屋を作成</button>
+      </form>
+      <form class="online-card" id="join-form">
+        <h3>部屋に参加</h3>
+        <label>プレイヤー名<input id="join-name" maxlength="16" required placeholder="名前"></label>
+        <label>部屋コード<input id="room-code" maxlength="6" minlength="6" required placeholder="例：A1B2C3" autocomplete="off"></label>
+        <button type="submit">参加する</button>
+      </form>
+    </div>
+    <div id="message" role="status" aria-live="polite">接続設定を確認しています…</div>
+    <section id="lobby">
+      <h3>待機ロビー</h3>
+      <p>部屋コード：<strong id="display-code"></strong> <button type="button" id="copy-code">コードをコピー</button></p>
+      <p id="room-summary"></p>
+      <h4>参加者</h4><ol id="players"></ol>
+      <p class="small-note">この段階では参加者の確認まで対応。ゲーム開始・カード同期は次の段階で追加するで。</p>
+    </section>
+  </section>
+</main>
+<script type="module" src="js/online/lobby.js"></script>
+</body></html>
