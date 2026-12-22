@@ -1,23 +1,406 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>オンライン対戦 | RUINS GRAND DAIFUGO</title><link rel="stylesheet" href="css/style.css">
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>オンライン対戦 | RUINS GRAND DAIFUGO</title>
+<link rel="stylesheet" href="css/style.css">
+
 <style>
-body{background:linear-gradient(#07130cbb,#07130cdd),url('ruined-casino.webp') center/cover fixed;background-color:#07130c}
-.online-game{max-width:1100px;margin:24px auto;padding:18px;color:#fff;background:#10251fee;border:1px solid #b99a53;border-radius:16px}
-.table-wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto minmax(140px,auto) auto;gap:10px;padding:18px;border:5px solid #806b42;border-radius:48%;background:radial-gradient(ellipse at center,#286448 0%,#123b2b 62%,#0a2118 100%);box-shadow:inset 0 0 35px #0009,0 12px 28px #0008}
-.game-grid{display:contents}
-.player{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid #b99a53;border-radius:12px;background:#071711dd;box-shadow:0 4px 12px #0008}.player.active{outline:3px solid #e5c56a}.player.finished{opacity:.65}.character{width:54px;height:54px;object-fit:contain;flex:none}.player-info{min-width:0;overflow-wrap:anywhere}.player-info b{display:block}.player-meta{font-size:.82rem;opacity:.85}.seat-0{grid-column:1;grid-row:1}.seat-1{grid-column:2;grid-row:1}.seat-2{grid-column:3;grid-row:1}.seat-3{grid-column:3;grid-row:3}.seat-4{grid-column:2;grid-row:3}.seat-5{grid-column:1;grid-row:3}.table-center{grid-column:1/4;grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center}
-.cards{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}.playing-card{min-width:55px;min-height:78px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#222;font-weight:700;cursor:pointer}.playing-card.red{color:#b21e35}.playing-card.selected{transform:translateY(-8px);outline:3px solid #e4bd50}.playing-card:disabled{cursor:default;opacity:.8}
-#field{display:flex;flex-wrap:wrap;gap:8px;min-height:90px;align-items:center;padding:12px;background:#ffffff12;border-radius:10px}.field-card{display:inline-flex;min-width:58px;min-height:78px;align-items:center;justify-content:center;flex-direction:column;border-radius:8px;background:#fff;color:#222;font-weight:800;box-shadow:0 4px 9px #0007}.field-card.red{color:#b21e35}
-#online-message{padding:10px;background:#ffffff12;border-radius:8px;white-space:pre-wrap}#online-message.error{border:1px solid #e77;color:#ffc4c4}.actions button{padding:10px 16px;margin:4px;border:0;border-radius:8px;background:#d6b45d;font-weight:bold;cursor:pointer}.actions button:disabled{opacity:.45;cursor:default}
-.panel{padding:12px;margin:12px 0;background:#ffffff12;border:1px solid #806b42;border-radius:10px}.panel input{max-width:180px;padding:8px}.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:650px){.columns{grid-template-columns:1fr}.table-wrap{border-radius:24px;padding:9px;gap:6px}.character{width:38px;height:38px}.player{padding:5px;gap:4px;flex-direction:column;text-align:center}.player-meta{font-size:.7rem}.field-card{min-width:43px;min-height:62px}}
-#game-log{white-space:pre-wrap;max-height:180px;overflow:auto}.small-note{opacity:.8;font-size:.9em}
-</style></head><body><main><div class="top"><h1>♛ RUINS GRAND DAIFUGO</h1><a href="online.html">ロビーへ戻る</a></div>
-<section class="online-game"><h2>オンライン対戦</h2><p id="room-info">接続中…</p>
-<div class="panel"><b>ゲーム内資金：</b><span id="balance">10,000円</span><p id="bet-state"></p><div id="bet-panel"><label>今回かける金額 <input id="bet-amount" type="number" min="0" step="100" value="500"></label> <button id="bet-submit">賭け金を決定</button></div></div>
-<h3>対戦テーブル</h3><div class="table-wrap"><div id="players" class="game-grid"></div><div class="table-center"><div id="field">まだカードはありません</div><p id="turn-info"></p><p id="rule-state"></p><p id="discard-info"></p></div></div>
-<h3>あなたの手札</h3><div id="hand" class="cards"></div>
-<div class="actions"><button id="play">選択したカードを出す</button><button id="pass">パス</button><button id="clear-selection">選択解除</button><button id="refresh">更新</button></div>
-<div class="columns"><section class="panel"><h3>順位</h3><ol id="rankings"></ol></section><section class="panel"><h3>ゲームログ</h3><div id="game-log"></div></section></div>
-<p id="online-message" role="status">読み込み中…</p><p class="small-note">手札は本人の画面だけに表示されます。特殊効果の選択は画面の案内に従ってください。通信が切れた場合は「更新」を押してください。</p></section></main>
-<script type="module" src="js/online/game.js"></script></body></html>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background:
+    linear-gradient(#07130cbb,#07130cdd),
+    url('ruined-casino.webp') center/cover fixed;
+  background-color: #07130c;
+}
+
+.online-game {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 18px;
+  color: #fff;
+  background: #10251fee;
+  border: 1px solid #b99a53;
+  border-radius: 16px;
+}
+
+/* 賭け金パネル */
+.bet-area {
+  display: block;
+  position: relative !important;
+  width: 100%;
+  clear: both;
+  margin: 12px 0 24px;
+}
+
+.bet-area .panel {
+  display: block;
+  position: relative !important;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  background: #ffffff12;
+  border: 1px solid #806b42;
+  border-radius: 10px;
+}
+
+/* テーブル */
+.online-game > .table-wrap {
+  display: grid;
+  position: relative !important;
+  inset: auto !important;
+  float: none !important;
+  transform: none !important;
+  width: 100%;
+  max-width: 100%;
+  margin: 12px auto 24px;
+  clear: both;
+
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-rows: auto minmax(140px,auto) auto;
+  gap: 10px;
+  padding: 18px;
+
+  border: 5px solid #806b42;
+  border-radius: 48%;
+  background: radial-gradient(
+    ellipse at center,
+    #286448 0%,
+    #123b2b 62%,
+    #0a2118 100%
+  );
+  box-shadow:
+    inset 0 0 35px #0009,
+    0 12px 28px #0008;
+}
+
+.game-grid {
+  display: contents;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #b99a53;
+  border-radius: 12px;
+  background: #071711dd;
+  box-shadow: 0 4px 12px #0008;
+}
+
+.player.active {
+  outline: 3px solid #e5c56a;
+}
+
+.player.finished {
+  opacity: .65;
+}
+
+.character {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  flex: none;
+}
+
+.player-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.player-info b {
+  display: block;
+}
+
+.player-meta {
+  font-size: .82rem;
+  opacity: .85;
+}
+
+.seat-0 {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.seat-1 {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.seat-2 {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.seat-3 {
+  grid-column: 3;
+  grid-row: 3;
+}
+
+.seat-4 {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.seat-5 {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.table-center {
+  grid-column: 1 / 4;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+/* カード */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 18px 0;
+}
+
+.playing-card {
+  min-width: 55px;
+  min-height: 78px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.playing-card.red {
+  color: #b21e35;
+}
+
+.playing-card.selected {
+  transform: translateY(-8px);
+  outline: 3px solid #e4bd50;
+}
+
+.playing-card:disabled {
+  cursor: default;
+  opacity: .8;
+}
+
+#field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 90px;
+  align-items: center;
+  padding: 12px;
+  background: #ffffff12;
+  border-radius: 10px;
+}
+
+.field-card {
+  display: inline-flex;
+  min-width: 58px;
+  min-height: 78px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-weight: 800;
+  box-shadow: 0 4px 9px #0007;
+}
+
+.field-card.red {
+  color: #b21e35;
+}
+
+/* メッセージ・ボタン */
+#online-message {
+  padding: 10px;
+  background: #ffffff12;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+#online-message.error {
+  border: 1px solid #e77;
+  color: #ffc4c4;
+}
+
+.actions button,
+#bet-submit {
+  padding: 10px 16px;
+  margin: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: #d6b45d;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.actions button:disabled,
+#bet-submit:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.panel {
+  padding: 12px;
+  margin: 12px 0;
+  background: #ffffff12;
+  border: 1px solid #806b42;
+  border-radius: 10px;
+}
+
+.panel input {
+  max-width: 180px;
+  padding: 8px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+#game-log {
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+}
+
+.small-note {
+  opacity: .8;
+  font-size: .9em;
+}
+
+/* スマホ */
+@media(max-width:650px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .online-game {
+    padding: 10px;
+  }
+
+  .online-game > .table-wrap {
+    border-radius: 24px;
+    padding: 9px;
+    gap: 6px;
+  }
+
+  .character {
+    width: 38px;
+    height: 38px;
+  }
+
+  .player {
+    padding: 5px;
+    gap: 4px;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .player-meta {
+    font-size: .7rem;
+  }
+
+  .field-card {
+    min-width: 43px;
+    min-height: 62px;
+  }
+}
+</style>
+</head>
+
+<body>
+<main>
+<div class="top">
+  <h1>♛ RUINS GRAND DAIFUGO</h1>
+  <a href="online.html">ロビーへ戻る</a>
+</div>
+
+<section class="online-game">
+<h2>オンライン対戦</h2>
+<p id="room-info">接続中…</p>
+
+<!-- 賭け金エリア -->
+<div class="bet-area">
+  <div class="panel">
+    <b>ゲーム内資金：</b>
+    <span id="balance">10,000円</span>
+    <p id="bet-state"></p>
+
+    <div id="bet-panel">
+      <label>
+        今回かける金額
+        <input id="bet-amount" type="number" min="0" step="100" value="500">
+      </label>
+      <button id="bet-submit">賭け金を決定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 対戦テーブル -->
+<h3>対戦テーブル</h3>
+
+<div class="table-wrap">
+  <div id="players" class="game-grid"></div>
+
+  <div class="table-center">
+    <div id="field">まだカードはありません</div>
+    <p id="turn-info"></p>
+    <p id="rule-state"></p>
+    <p id="discard-info"></p>
+  </div>
+</div>
+
+<h3>あなたの手札</h3>
+<div id="hand" class="cards"></div>
+
+<div class="actions">
+  <button id="play">選択したカードを出す</button>
+  <button id="pass">パス</button>
+  <button id="clear-selection">選択解除</button>
+  <button id="refresh">更新</button>
+</div>
+
+<div class="columns">
+  <section class="panel">
+    <h3>順位</h3>
+    <ol id="rankings"></ol>
+  </section>
+
+  <section class="panel">
+    <h3>ゲームログ</h3>
+    <div id="game-log"></div>
+  </section>
+</div>
+
+<p id="online-message" role="status">読み込み中…</p>
+
+<p class="small-note">
+  手札は本人の画面だけに表示されます。
+  特殊効果の選択は画面の案内に従ってください。
+  通信が切れた場合は「更新」を押してください。
+</p>
+</section>
+</main>
+
+<script type="module" src="js/online/game.js"></script>
+</body>
+</html>
