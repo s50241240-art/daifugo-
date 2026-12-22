@@ -12,6 +12,7 @@ let refreshTimer = null;
 let isRefreshing = false;
 let currentRoom = null;
 let currentPlayers = [];
+let isNavigatingToGame = false;
 
 function message(text, isError = false) {
   $('message').textContent = text;
@@ -23,6 +24,17 @@ function roomIdFromResult(data) {
   return value?.room_id ?? value?.id ?? value?.room?.id ?? null;
 }
 
+function goToGame() {
+  if (!activeRoomId || isNavigatingToGame) return;
+
+  isNavigatingToGame = true;
+
+  if (stopSubscription) stopSubscription();
+  if (refreshTimer) clearInterval(refreshTimer);
+
+  location.href = `online-game.html?room=${encodeURIComponent(activeRoomId)}`;
+}
+
 function renderPlayers(players) {
   $('players').replaceChildren(...players.map(player => {
     const li = document.createElement('li');
@@ -32,7 +44,7 @@ function renderPlayers(players) {
 }
 
 async function refreshRoom() {
-  if (!activeRoomId || isRefreshing) return;
+  if (!activeRoomId || isRefreshing || isNavigatingToGame) return;
 
   isRefreshing = true;
 
@@ -41,8 +53,15 @@ async function refreshRoom() {
       getRoom(activeRoomId),
       getRoomPlayers(activeRoomId)
     ]);
+
     currentRoom = room;
     currentPlayers = players;
+
+    // ホストがゲームを開始したら、全員の画面をゲーム画面へ移動
+    if (room.status === 'playing') {
+      goToGame();
+      return;
+    }
 
     $('display-code').textContent = room.code;
     $('room-summary').textContent =
@@ -64,8 +83,15 @@ async function showRoom(roomId, fallback = {}) {
     getRoom(roomId),
     getRoomPlayers(roomId)
   ]);
+
   currentRoom = room;
   currentPlayers = players;
+
+  // 参加した時点ですでにゲームが始まっていた場合
+  if (room.status === 'playing') {
+    goToGame();
+    return;
+  }
 
   $('lobby').style.display = 'block';
   $('display-code').textContent = room.code || fallback.code || '取得できません';
@@ -90,30 +116,36 @@ async function showRoom(roomId, fallback = {}) {
     }
   });
 
-  // リアルタイム通知が届かない場合に備えて2秒ごとに更新
+  // 通知が届かない場合も2秒ごとに状態を確認
   refreshTimer = setInterval(refreshRoom, 2000);
 
-  // 接続直後にも再取得
   refreshRoom();
 }
-
 
 function updateStartButton() {
   const button = $('start-game');
   if (!button || !currentRoom) return;
-  getSupabase().auth.getUser().then(({data}) => {
+
+  getSupabase().auth.getUser().then(({ data }) => {
     const isHost = data.user?.id === currentRoom.host_user_id;
     button.disabled = !isHost || currentPlayers.length < 2;
-    button.textContent = isHost ? (currentPlayers.length < 2 ? '2人以上で開始できます' : 'ゲーム開始') : 'ホストが開始します';
-  }).catch(() => { button.disabled = true; });
+
+    button.textContent = isHost
+      ? (currentPlayers.length < 2 ? '2人以上で開始できます' : 'ゲーム開始')
+      : 'ホストが開始します';
+  }).catch(() => {
+    button.disabled = true;
+  });
 }
 
 $('start-game')?.addEventListener('click', async () => {
-  const button = $('start-game'); button.disabled = true;
+  const button = $('start-game');
+  button.disabled = true;
+
   try {
     message('ゲームを準備しています…');
     await startOnlineMatch(activeRoomId);
-    location.href = `online-game.html?room=${encodeURIComponent(activeRoomId)}`;
+    goToGame();
   } catch (error) {
     message(`ゲーム開始に失敗：${error.message}`, true);
     button.disabled = false;
