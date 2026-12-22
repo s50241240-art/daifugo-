@@ -1,0 +1,160 @@
+import { getSupabase } from './supabase-client.js';
+import { getOnlineMatch, submitOnlineAction } from './match-service.js';
+
+const $ = id => document.getElementById(id);
+const roomId = new URLSearchParams(location.search).get('room');
+let state = null, hand = [], selected = new Set(), userId = null, balance = 10000, busy = false;
+let channel = null, poller = null;
+const say = (message, error = false) => {
+  $('online-message').textContent = message;
+  $('online-message').classList.toggle('error', error);
+};
+const cardText = card => card.rank === 'JOKER' ? 'JOKER' : `${card.suit}${card.rank}`;
+const effectCount = (cards, rank) => {
+  const n = cards.filter(c => c.rank === rank).length;
+  return n ? n + cards.filter(c => c.rank === 'JOKER').length : 0;
+};
+
+function askCards(cards, count, title) {
+  if (!count) return [];
+  const amount = Math.min(count, cards.length);
+  if (!amount) return [];
+  const lines = cards.map((c, i) => `${i + 1}: ${cardText(c)}`).join('\n');
+  const raw = prompt(`${title}\n${lines}\n番号をカンマ区切りで${amount}枚入力してください`);
+  if (raw === null) throw new Error('選択をキャンセルしました');
+  const indexes = [...new Set(raw.split(/[ ,、]+/).map(v => Number(v.trim()) - 1)
+    .filter(v => Number.isInteger(v) && v >= 0 && v < cards.length))];
+  if (indexes.length !== amount) throw new Error(`${amount}枚選んでください`);
+  return indexes.map(i => cards[i].id);
+}
+
+function collectEffectOptions(cards) {
+  const options = {};
+  const chosen = new Set(cards.map(c => c.id));
+  const remaining = hand.filter(c => !chosen.has(c.id));
+  const tens = effectCount(cards, '10');
+  if (tens) options.discard_ids = askCards(remaining, tens, '10捨て：捨てるカードを選択');
+  const sevens = effectCount(cards, '7');
+  if (sevens) {
+    const targets = state.players.filter(p => p.seat !== myPlayer().seat && !p.finished);
+    if (!targets.length) throw new Error('7渡しの相手がいません');
+    const menu = targets.map((p, i) => `${i + 1}: ${p.name}（${p.card_count}枚）`).join('\n');
+    const answer = prompt(`7渡し：渡す相手を選択\n${menu}`);
+    const target = targets[Number(answer) - 1];
+    if (!target) throw new Error('相手の選択が無効です');
+    options.target_seat = target.seat;
+    options.give_ids = askCards(remaining, sevens, '7渡し：渡すカードを選択');
+  }
+  const queens = effectCount(cards, 'Q');
+  if (queens) {
+    const ranks = ['3','4','5','6','7','8','9','10','J','Q','K','A','2','JOKER'];
+    options.queen_ranks = [];
+    for (let i = 0; i < queens; i++) {
+      const answer = prompt(`クィーンボンバー ${i + 1}/${queens}\n消す数字を入力：${ranks.join(' / ')}\n※JOKERは明示的に選んだ場合だけ消えます`);
+      if (answer === null) throw new Error('クィーンボンバーの選択をキャンセルしました');
+      const rank = ranks.find(r => r.toUpperCase() === answer.trim().toUpperCase());
+      if (!rank) throw new Error('数字の指定が正しくありません');
+      options.queen_ranks.push(rank);
+    }
+  }
+  const nines = effectCount(cards, '9');
+  if (nines) options.pick_ids = askCards(state.discard_pile || [], nines, '9拾い：捨て札から回収するカードを選択');
+  return options;
+}
+
+function myPlayer() { return state?.players?.find(p => p.user_id === userId); }
+function render() {
+  if (!state) return;
+  const me = myPlayer();
+  $('room-info').textContent = `部屋 ${state.code || ''} ／ ${state.players.length}人`;
+  const avatars = ['character-white.png','character-yellow.png','character-blue.png','character-green.png','character-purple.png','character-pink.png'];
+  $('players').replaceChildren(...state.players.map(p => {
+    const d = document.createElement('article');
+    d.className = `player seat-${p.seat}${p.seat === state.turn && state.phase === 'playing' ? ' active' : ''}${p.finished ? ' finished' : ''}`;
+    const img = document.createElement('img'); img.className = 'character'; img.src = avatars[p.seat] || avatars[0]; img.alt = '';
+    const info = document.createElement('div'); info.className = 'player-info';
+    const name = document.createElement('b'); name.textContent = p.name;
+    const count = document.createElement('div'); count.className = 'player-meta'; count.textContent = `${p.card_count}枚${p.finished ? `・${p.place}位` : ''}`;
+    const bet = document.createElement('div'); bet.className = 'player-meta';
+    bet.textContent = `賭け ${p.bet === null || p.bet === undefined ? '未決定' : `${Number(p.bet).toLocaleString()}円`}`;
+    info.append(name, count, bet); d.append(img, info); return d;
+  }));
+  $('field').replaceChildren();
+  if (state.field?.cards?.length) {
+    for (const c of state.field.cards) {
+      const span = document.createElement('span'); span.className = `field-card${['♥','♦'].includes(c.suit) ? ' red' : ''}`;
+      span.textContent = cardText(c); $('field').append(span);
+    }
+  } else $('field').textContent = '場は空です';
+  $('turn-info').textContent = state.phase === 'finished' ? 'ゲーム終了' : state.phase === 'betting' ? '全員の賭け金を決めています' :
+    (me && me.seat === state.turn ? 'あなたの番' : `${state.players.find(p => p.seat === state.turn)?.name || '相手'}の番`);
+  $('rule-state').textContent = `${state.revolution ? '革命中' : '通常'} ／ ${state.jback ? 'Jバック有効' : 'Jバックなし'} ／ ${state.direction === -1 ? '逆回り' : '時計回り'}${state.lock_suit ? ` ／ ${state.lock_suit}縛り` : ''}`;
+  $('discard-info').textContent = `捨て札：${(state.discard_pile || []).length}枚`;
+  $('balance').textContent = `${Number(balance).toLocaleString()}円（ゲーム内）`;
+  $('hand').replaceChildren(...hand.map(c => {
+    const b = document.createElement('button');
+    b.className = `playing-card${['♥','♦'].includes(c.suit) ? ' red' : ''}${selected.has(c.id) ? ' selected' : ''}`;
+    b.textContent = cardText(c); b.type = 'button'; b.disabled = busy || state.phase !== 'playing' || !me || me.seat !== state.turn;
+    b.onclick = () => { selected.has(c.id) ? selected.delete(c.id) : selected.add(c.id); render(); };
+    return b;
+  }));
+  const canAct = !busy && me && me.seat === state.turn && state.phase === 'playing';
+  $('play').disabled = !canAct || !selected.size;
+  $('pass').disabled = !canAct || !state.field || state.field === null;
+  $('clear-selection').disabled = busy || !selected.size;
+  $('bet-panel').hidden = state.phase !== 'betting' || (me && me.bet !== null && me.bet !== undefined);
+  $('bet-submit').disabled = busy || state.phase !== 'betting' || !me || (me.bet !== null && me.bet !== undefined);
+  $('bet-state').textContent = state.phase === 'betting' ? (me?.bet == null ? '賭け金を決めてください' : '賭け金決定済み。ほかの参加者を待っています') : '';
+  $('rankings').replaceChildren(...(state.rankings || []).map(r => {
+    const li = document.createElement('li'); li.textContent = `${r.place}位：${r.name}`; return li;
+  }));
+  $('game-log').textContent = (state.log || []).slice(-12).reverse().join('\n');
+  $('play').textContent = '選択したカードを出す';
+}
+
+async function refresh() {
+  if (!roomId) throw new Error('部屋IDがありません。');
+  const { data: { user } } = await getSupabase().auth.getUser();
+  if (!user) throw new Error('ログイン状態を確認できません。ロビーから入り直してください。');
+  userId = user.id;
+  const result = await getOnlineMatch(roomId);
+  state = result.public_state; hand = result.hand || []; balance = Number(result.balance ?? 10000);
+  render();
+}
+async function act(action, ids = [], options = {}) {
+  if (busy) return;
+  busy = true; render();
+  try {
+    await submitOnlineAction(roomId, action, ids, options);
+    selected.clear(); await refresh(); say('操作を全員に同期しました。');
+  } catch (error) { say(`操作できません：${error.message}`, true); }
+  finally { busy = false; render(); }
+}
+
+$('play').addEventListener('click', async () => {
+  const cards = hand.filter(c => selected.has(c.id));
+  try { const options = collectEffectOptions(cards); await act('play', [...selected], options); }
+  catch (error) { say(error.message, true); }
+});
+$('pass').addEventListener('click', () => act('pass'));
+$('clear-selection').addEventListener('click', () => { selected.clear(); render(); });
+$('bet-submit').addEventListener('click', () => {
+  const amount = Number($('bet-amount').value);
+  if (!Number.isSafeInteger(amount) || amount < 0 || amount > balance) { say('所持金以内の整数を入力してください。', true); return; }
+  act('bet', [], { amount });
+});
+$('refresh').addEventListener('click', () => refresh().then(() => say('最新状態に更新しました。')).catch(e => say(e.message, true)));
+
+async function connect() {
+  await refresh();
+  channel = getSupabase().channel(`match-ui-${roomId}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'daifugo_match_public', filter: `room_id=eq.${roomId}` }, () => refresh().catch(e => say(e.message, true)))
+    .subscribe();
+  poller = setInterval(() => refresh().catch(() => {}), 2500);
+  say('オンライン対戦に接続しました。');
+}
+window.addEventListener('beforeunload', () => {
+  if (poller) clearInterval(poller);
+  if (channel) getSupabase().removeChannel(channel);
+});
+connect().catch(e => say(`接続できません：${e.message}`, true));
