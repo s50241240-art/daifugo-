@@ -1,5 +1,5 @@
 import { getSupabase } from './supabase-client.js';
-import { getOnlineMatch, submitOnlineAction } from './match-service.js';
+import { getOnlineMatch, submitOnlineAction, nextOnlineMatch } from './match-service.js';
 
 const $ = id => document.getElementById(id);
 const roomId = new URLSearchParams(location.search).get('room');
