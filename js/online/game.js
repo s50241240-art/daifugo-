@@ -190,9 +190,14 @@ async function collectEffectOptions(cards) {
       options.queen_ranks.push(rank);
     }
   }
-  const nines = effectCount(cards, '9');
-console.log('9拾い捨て札:', state.discard_pile);
-if (nines) options.pick_ids = askCards(state.discard_pile || [], nines, '9拾い：捨て札から回収するカードを選択');
+ const nines = effectCount(cards, '9');
+if (nines) {
+  options.pick_ids = await askCardsScrollable(
+    state.discard_pile || [],
+    nines,
+    '9拾い：回収するカードを選択'
+  );
+}
   return options;
 }
 
