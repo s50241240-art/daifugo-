@@ -427,6 +427,7 @@ async function connectChat() {
 }
 async function connect() {
   await refresh();
+  await connectChat();
   channel = getSupabase().channel(`match-ui-${roomId}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'daifugo_match_public', filter: `room_id=eq.${roomId}` }, () => refresh().catch(e => say(e.message, true)))
     .subscribe();
