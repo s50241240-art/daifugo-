@@ -110,6 +110,12 @@ function render() {
   $('rule-state').textContent = `${state.revolution ? '革命中' : '通常'} ／ ${state.jback ? 'Jバック有効' : 'Jバックなし'} ／ ${state.direction === -1 ? '逆回り' : '時計回り'}${state.lock_suit ? ` ／ ${state.lock_suit}縛り` : ''}`;
   $('discard-info').textContent = `捨て札：${(state.discard_pile || []).length}枚`;
   $('balance').textContent = `${Number(balance).toLocaleString()}円（ゲーム内）`;
+    console.table(hand.map(c => ({
+    id: c.id,
+    rank: c.rank,
+    suit: c.suit
+  })));
+
   $('hand').replaceChildren(...hand.slice().sort(compareCards).map(c => {
     const b = document.createElement('button');
     b.className = `playing-card${['♥','♦'].includes(c.suit) ? ' red' : ''}${selected.has(c.id) ? ' selected' : ''}`;
