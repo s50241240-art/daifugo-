@@ -3,7 +3,7 @@ import { getOnlineMatch, submitOnlineAction, nextOnlineMatch } from './match-ser
 
 const $ = id => document.getElementById(id);
 const roomId = new URLSearchParams(location.search).get('room');
-let state = null, hand = [], selected = new Set(), userId = null, balance = 10000, busy = false;
+let state = null, hand = [], selected = new Set(), userId = null, hostUserId = null, balance = 10000, busy = false;
 let channel = null, poller = null;
 const say = (message, error = false) => {
   $('online-message').textContent = message;
