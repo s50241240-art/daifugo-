@@ -436,6 +436,8 @@ async function connect() {
 }
 window.addEventListener('beforeunload', () => {
   if (poller) clearInterval(poller);
+  if (chatPoller) clearInterval(chatPoller);
+if (chatChannel) getSupabase().removeChannel(chatChannel);
   if (channel) getSupabase().removeChannel(channel);
 });
 connect().catch(e => say(`接続できません：${e.message}`, true));
