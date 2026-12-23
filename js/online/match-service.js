@@ -24,3 +24,10 @@ export async function submitOnlineAction(roomId, action, cardIds = [], options =
   if (error) throw error;
   return data;
 }
+export async function nextOnlineMatch(roomId) {
+  const { data, error } = await getSupabase().rpc('next_daifugo_match', {
+    p_room_id: roomId
+  });
+  if (error) throw error;
+  return data;
+}
