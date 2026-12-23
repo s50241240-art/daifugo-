@@ -58,7 +58,8 @@ function collectEffectOptions(cards) {
     }
   }
   const nines = effectCount(cards, '9');
-  if (nines) options.pick_ids = askCards(state.discard_pile || [], nines, '9拾い：捨て札から回収するカードを選択');
+console.log('9拾い捨て札:', state.discard_pile);
+if (nines) options.pick_ids = askCards(state.discard_pile || [], nines, '9拾い：捨て札から回収するカードを選択');
   return options;
 }
 
