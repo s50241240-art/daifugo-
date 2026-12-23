@@ -389,7 +389,42 @@ $('bet-submit').addEventListener('click', () => {
   act('bet', [], { amount });
 });
 $('refresh').addEventListener('click', () => refresh().then(() => say('最新状態に更新しました。')).catch(e => say(e.message, true)));
+// チャット送信ボタン
+$('chat-send').addEventListener('click', sendChat);
 
+$('chat-input').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    sendChat();
+  }
+});
+
+// チャット自動更新
+let chatPoller = null;
+let chatChannel = null;
+
+async function connectChat() {
+  await loadChat();
+
+  chatChannel = getSupabase()
+    .channel(`chat-${roomId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'daifugo_chat_messages',
+        filter: `room_id=eq.${roomId}`
+      },
+      () => loadChat().catch(error =>
+        say(`チャット更新失敗：${error.message}`, true)
+      )
+    )
+    .subscribe();
+
+  chatPoller = setInterval(() => {
+    loadChat().catch(() => {});
+  }, 5000);
+}
 async function connect() {
   await refresh();
   channel = getSupabase().channel(`match-ui-${roomId}`)
