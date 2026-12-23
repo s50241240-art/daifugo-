@@ -202,6 +202,66 @@ if (nines) {
 }
 
 function myPlayer() { return state?.players?.find(p => p.user_id === userId); }
+// チャット表示
+async function loadChat() {
+  const { data, error } = await getSupabase()
+    .from('daifugo_chat_messages')
+    .select('id, player_name, message, created_at')
+    .eq('room_id', roomId)
+    .order('created_at', { ascending: true })
+    .limit(100);
+
+  if (error) throw error;
+
+  const area = $('chat-messages');
+  area.replaceChildren();
+
+  for (const item of data || []) {
+    const div = document.createElement('div');
+    div.className = 'chat-message';
+
+    const name = document.createElement('b');
+    name.textContent = item.player_name + '：';
+
+    const message = document.createElement('span');
+    message.textContent = item.message;
+
+    div.append(name, message);
+    area.append(div);
+  }
+
+  area.scrollTop = area.scrollHeight;
+}
+
+// チャット送信
+async function sendChat() {
+  const input = $('chat-input');
+  const message = input.value.trim();
+
+  if (!message) return;
+  if (message.length > 200) {
+    say('メッセージは200文字以内にしてください。', true);
+    return;
+  }
+
+  $('chat-send').disabled = true;
+
+  try {
+    const { error } = await getSupabase().rpc('send_daifugo_chat', {
+      p_room_id: roomId,
+      p_message: message
+    });
+
+    if (error) throw error;
+
+    input.value = '';
+    await loadChat();
+  } catch (error) {
+    say(`チャット送信失敗：${error.message}`, true);
+  } finally {
+    $('chat-send').disabled = false;
+  }
+}
 function render() {
   if (!state) return;
   const me = myPlayer();
