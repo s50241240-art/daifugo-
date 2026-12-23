@@ -141,8 +141,18 @@ async function refresh() {
   if (!roomId) throw new Error('部屋IDがありません。');
   const { data: { user } } = await getSupabase().auth.getUser();
   if (!user) throw new Error('ログイン状態を確認できません。ロビーから入り直してください。');
-  userId = user.id;
-  const result = await getOnlineMatch(roomId);
+ userId = user.id;
+
+const { data: room, error: roomError } = await getSupabase()
+  .from('rooms')
+  .select('host_user_id')
+  .eq('id', roomId)
+  .single();
+
+if (roomError) throw roomError;
+hostUserId = room.host_user_id;
+
+const result = await getOnlineMatch(roomId);
   state = result.public_state; hand = result.hand || []; balance = Number(result.balance ?? 10000);
   render();
 }
