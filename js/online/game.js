@@ -315,7 +315,10 @@ async function act(action, ids = [], options = {}) {
 
 $('play').addEventListener('click', async () => {
   const cards = hand.filter(c => selected.has(c.id));
-  try { const options = collectEffectOptions(cards); await act('play', [...selected], options); }
+  try {
+  const options = await collectEffectOptions(cards);
+  await act('play', [...selected], options);
+}
   catch (error) { say(error.message, true); }
 });
 $('pass').addEventListener('click', () => act('pass'));
