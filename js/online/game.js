@@ -10,6 +10,24 @@ const say = (message, error = false) => {
   $('online-message').classList.toggle('error', error);
 };
 const cardText = card => card.rank === 'JOKER' ? 'JOKER' : `${card.suit}${card.rank}`;
+const rankOrder = new Map(
+  ['3','4','5','6','7','8','9','10','J','Q','K','A','2','JOKER']
+    .map((rank, index) => [rank, index])
+);
+
+const suitOrder = new Map(
+  ['♠','♥','♦','♣'].map((suit, index) => [suit, index])
+);
+
+function compareCards(a, b) {
+  const rankDiff = (rankOrder.get(a.rank) ?? 99) - (rankOrder.get(b.rank) ?? 99);
+  if (rankDiff !== 0) return rankDiff;
+
+  const suitDiff = (suitOrder.get(a.suit) ?? 99) - (suitOrder.get(b.suit) ?? 99);
+  if (suitDiff !== 0) return suitDiff;
+
+  return String(a.id).localeCompare(String(b.id));
+}
 const effectCount = (cards, rank) => {
   const n = cards.filter(c => c.rank === rank).length;
   return n ? n + cards.filter(c => c.rank === 'JOKER').length : 0;
