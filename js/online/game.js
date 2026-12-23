@@ -45,8 +45,123 @@ function askCards(cards, count, title) {
   if (indexes.length !== amount) throw new Error(`${amount}枚選んでください`);
   return indexes.map(i => cards[i].id);
 }
+function askCardsScrollable(cards, count, title) {
+  return new Promise((resolve, reject) => {
+    const amount = Math.min(count, cards.length);
+    if (!amount) {
+      resolve([]);
+      return;
+    }
 
-function collectEffectOptions(cards) {
+    const overlay = document.createElement('div');
+    Object.assign(overlay.style, {
+      position: 'fixed',
+      inset: '0',
+      zIndex: '99999',
+      background: 'rgba(0,0,0,0.8)',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: '15px'
+    });
+
+    const panel = document.createElement('div');
+    Object.assign(panel.style, {
+      background: '#173d2b',
+      color: 'white',
+      padding: '18px',
+      borderRadius: '12px',
+      width: '100%',
+      maxWidth: '420px',
+      maxHeight: '85vh',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '12px'
+    });
+
+    const heading = document.createElement('h3');
+    heading.textContent = title;
+
+    const status = document.createElement('p');
+    status.textContent = `0 / ${amount}枚 選択中`;
+
+    const list = document.createElement('div');
+    Object.assign(list.style, {
+      overflowY: 'auto',
+      display: 'grid',
+      gridTemplateColumns: 'repeat(3, 1fr)',
+      gap: '6px',
+      minHeight: '0'
+    });
+
+    const chosen = new Set();
+    const buttons = [];
+
+    cards.forEach(card => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = cardText(card);
+
+      Object.assign(button.style, {
+        padding: '12px 5px',
+        fontSize: '16px',
+        background: 'white',
+        color: ['♥', '♦'].includes(card.suit) ? 'red' : 'black',
+        border: '2px solid #aaa',
+        borderRadius: '7px'
+      });
+
+      button.addEventListener('click', () => {
+        if (chosen.has(card.id)) {
+          chosen.delete(card.id);
+        } else {
+          if (chosen.size >= amount) return;
+          chosen.add(card.id);
+        }
+
+        button.style.background = chosen.has(card.id)
+          ? '#f5d45b'
+          : 'white';
+
+        status.textContent = `${chosen.size} / ${amount}枚 選択中`;
+        confirm.disabled = chosen.size !== amount;
+      });
+
+      buttons.push(button);
+      list.append(button);
+    });
+
+    const controls = document.createElement('div');
+    controls.style.display = 'flex';
+    controls.style.gap = '10px';
+
+    const cancel = document.createElement('button');
+    cancel.textContent = 'キャンセル';
+
+    const confirm = document.createElement('button');
+    confirm.textContent = '決定';
+    confirm.disabled = true;
+
+    controls.append(cancel, confirm);
+    panel.append(heading, status, list, controls);
+    overlay.append(panel);
+    document.body.append(overlay);
+
+    cancel.onclick = () => {
+      overlay.remove();
+      reject(new Error('選択をキャンセルしました'));
+    };
+
+    confirm.onclick = () => {
+      const result = cards
+        .filter(card => chosen.has(card.id))
+        .map(card => card.id);
+      overlay.remove();
+      resolve(result);
+    };
+  });
+}
+async function collectEffectOptions(cards) {
   const options = {};
   const chosen = new Set(cards.map(c => c.id));
   const remaining = hand.filter(c => !chosen.has(c.id));
