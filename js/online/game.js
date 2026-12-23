@@ -107,6 +107,33 @@ function render() {
   } else $('field').textContent = '場は空です';
   $('turn-info').textContent = state.phase === 'finished' ? 'ゲーム終了' : state.phase === 'betting' ? '全員の賭け金を決めています' :
     (me && me.seat === state.turn ? 'あなたの番' : `${state.players.find(p => p.seat === state.turn)?.name || '相手'}の番`);
+  let nextButton = $('next-match');
+if (!nextButton) {
+  nextButton = document.createElement('button');
+  nextButton.id = 'next-match';
+  nextButton.textContent = '次の試合へ';
+  nextButton.type = 'button';
+  $('turn-info').after(nextButton);
+
+  nextButton.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    render();
+    try {
+      await nextOnlineMatch(roomId);
+      selected.clear();
+      await refresh();
+      say('次の試合を開始しました。');
+    } catch (error) {
+      say(`次の試合を開始できません：${error.message}`, true);
+    } finally {
+      busy = false;
+      render();
+    }
+  });
+}
+nextButton.hidden = state.phase !== 'finished' || userId !== hostUserId;
+nextButton.disabled = busy;
   $('rule-state').textContent = `${state.revolution ? '革命中' : '通常'} ／ ${state.jback ? 'Jバック有効' : 'Jバックなし'} ／ ${state.direction === -1 ? '逆回り' : '時計回り'}${state.lock_suit ? ` ／ ${state.lock_suit}縛り` : ''}`;
   $('discard-info').textContent = `捨て札：${(state.discard_pile || []).length}枚`;
   $('balance').textContent = `${Number(balance).toLocaleString()}円（ゲーム内）`;
