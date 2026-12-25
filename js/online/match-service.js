@@ -24,10 +24,21 @@ export async function submitOnlineAction(roomId, action, cardIds = [], options =
   if (error) throw error;
   return data;
 }
+
 export async function nextOnlineMatch(roomId) {
   const { data, error } = await getSupabase().rpc('next_daifugo_match', {
     p_room_id: roomId
   });
+  if (error) throw error;
+  return data;
+}
+
+export async function useOnlineToy(roomId, targetSeat) {
+  const { data, error } = await getSupabase().rpc('use_daifugo_toy', {
+    p_room_id: roomId,
+    p_target_seat: targetSeat
+  });
+
   if (error) throw error;
   return data;
 }
