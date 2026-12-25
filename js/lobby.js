@@ -26,8 +26,8 @@ async function showRoom(roomId, fallback = {}) {
 
   $('lobby').style.display = 'block';
   $('display-code').textContent = room.code || fallback.code || '取得できません';
-  $('room-summary').textContent =
-    `状態：${room.status} ／ ${players.length}人参加・最大${room.max_players}人`;
+$('room-summary').textContent =
+  `状態：${room.status} ／ ${players.length}人参加・最大${room.max_players}人 ／ おもちゃ：${room.toy_enabled ? 'あり' : 'なし'}`;
 
   $('players').replaceChildren(...players.map(player => {
     const li = document.createElement('li');
