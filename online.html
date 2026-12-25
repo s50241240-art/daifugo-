@@ -26,6 +26,12 @@
         <h3>部屋を作る</h3>
         <label>プレイヤー名<input id="create-name" maxlength="16" required placeholder="名前"></label>
         <label>最大人数<select id="max-players"><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option><option value="6" selected>6人</option></select></label>
+        <label>おもちゃ機能
+  <select id="toy-enabled">
+    <option value="false" selected>なし</option>
+    <option value="true">あり</option>
+  </select>
+</label>
         <button type="submit">部屋を作成</button>
       </form>
       <form class="online-card" id="join-form">
