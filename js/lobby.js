@@ -57,8 +57,8 @@ async function refreshRoom() {
       getRoomPlayers(activeRoomId)
     ]);
     $('display-code').textContent = room.code;
-    $('room-summary').textContent =
-      `状態：${room.status} ／ ${players.length}人参加・最大${room.max_players}人`;
+ $('room-summary').textContent =
+  `状態：${room.status} ／ ${players.length}人参加・最大${room.max_players}人 ／ おもちゃ：${room.toy_enabled ? 'あり' : 'なし'}`;
     $('players').replaceChildren(...players.map(player => {
       const li = document.createElement('li');
       li.textContent = `${player.player_name}${player.is_host ? '（ホスト）' : ''}`;
