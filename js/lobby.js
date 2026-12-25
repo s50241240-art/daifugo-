@@ -75,10 +75,11 @@ $('create-form').addEventListener('submit', async event => {
   button.disabled = true;
   try {
     message('部屋を作成しています…');
-    const data = await createRoom({
-      playerName: $('create-name').value,
-      maxPlayers: Number($('max-players').value)
-    });
+   const data = await createRoom({
+  playerName: $('create-name').value,
+  maxPlayers: Number($('max-players').value),
+  toyEnabled: $('toy-enabled').value === 'true'
+});
     const id = roomIdFromResult(data);
     if (!id) throw new Error('room_idを取得できません。');
     await showRoom(id, data);
