@@ -417,6 +417,18 @@ body {
 <h3>あなたの手札</h3>
 <div id="hand" class="cards"></div>
 
+<div id="toy-area" style="display:none; margin-top:16px; text-align:center;">
+  <img
+    id="toy-item"
+    src="toy-item.webp"
+    alt="おもちゃ"
+    style="width:90px; cursor:pointer;"
+  >
+  <div>おもちゃを使う</div>
+  <div id="toy-warning" style="color:red; font-weight:bold;"></div>
+  <div id="toy-targets"></div>
+</div>
+
 <div class="actions">
   <button id="play">選択したカードを出す</button>
   <button id="pass">パス</button>
