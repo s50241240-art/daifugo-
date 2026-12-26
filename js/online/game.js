@@ -404,7 +404,12 @@ nextButton.disabled = busy;
   $('game-log').textContent = (state.log || []).slice(-12).reverse().join('\n');
   $('play').textContent = '選択したカードを出す';
 }
+$('toy-item').addEventListener('click', () => {
+  if (!state || busy) return;
 
+  const targets = $('toy-targets');
+  targets.hidden = !targets.hidden;
+});
 async function refresh() {
   if (!roomId) throw new Error('部屋IDがありません。');
   const { data: { user } } = await getSupabase().auth.getUser();
