@@ -330,6 +330,67 @@ nextButton.disabled = busy;
     b.onclick = () => { selected.has(c.id) ? selected.delete(c.id) : selected.add(c.id); render(); };
     return b;
   }));
+    // おもちゃの表示
+  const toyArea = $('toy-area');
+  const toyItem = $('toy-item');
+  const toyTargets = $('toy-targets');
+  const toyWarning = $('toy-warning');
+
+  const toyEnabled = state.toy_enabled === true ||
+    state.room?.toy_enabled === true;
+
+  const canUseToy = toyEnabled &&
+    !busy &&
+    state.phase === 'playing' &&
+    me &&
+    me.seat === state.turn &&
+    !state.opening;
+
+  toyArea.hidden = !toyEnabled;
+  toyArea.style.display = toyEnabled ? 'block' : 'none';
+
+  toyWarning.textContent = state.toy_notice?.message || '';
+
+  toyItem.style.opacity = canUseToy ? '1' : '0.45';
+  toyItem.style.pointerEvents = canUseToy ? 'auto' : 'none';
+
+  toyTargets.replaceChildren();
+
+  if (canUseToy) {
+    const targetLabel = document.createElement('div');
+    targetLabel.textContent = '使用する相手を選んでください';
+    toyTargets.append(targetLabel);
+
+    state.players
+      .filter(p => !p.finished)
+      .forEach(p => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent =
+          p.seat === me.seat ? `${p.name}（自分）` : p.name;
+
+        button.disabled = busy;
+        button.addEventListener('click', async () => {
+          if (busy) return;
+
+          busy = true;
+          render();
+
+          try {
+            await useOnlineToy(roomId, p.seat);
+            await refresh();
+            say('おもちゃを使用しました。');
+          } catch (error) {
+            say(`おもちゃを使用できません：${error.message}`, true);
+          } finally {
+            busy = false;
+            render();
+          }
+        });
+
+        toyTargets.append(button);
+      });
+  }
   const canAct = !busy && me && me.seat === state.turn && state.phase === 'playing';
   $('play').disabled = !canAct || !selected.size;
   $('pass').disabled = !canAct || !state.field || state.field === null;
