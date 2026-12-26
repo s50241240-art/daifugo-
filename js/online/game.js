@@ -426,7 +426,11 @@ if (roomError) throw roomError;
 hostUserId = room.host_user_id;
 
 const result = await getOnlineMatch(roomId);
-  state = result.public_state; hand = result.hand || []; balance = Number(result.balance ?? 10000);
+  state = result.public_state;
+state.toy_enabled = result.toy_enabled;
+state.toy_notice = result.toy_notice;
+hand = result.hand || [];
+balance = Number(result.balance ?? 10000);
   render();
 }
 async function act(action, ids = [], options = {}) {
